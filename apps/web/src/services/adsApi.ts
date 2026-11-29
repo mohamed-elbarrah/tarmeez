@@ -40,8 +40,7 @@ export const adsApi = baseApi.injectEndpoints({
         if (configuredStatus) params.set("configuredStatus", configuredStatus);
         return `ads/accounts/${accountId}/campaigns?${params.toString()}`;
       },
-      transformResponse: (response: PaginatedResult<AdCampaign>) => response,
-      providesTags: (result, _error, { accountId }) => result ? [{ type: "AdCampaign", id: `ACCOUNT-${accountId}` }, ...result.data.map((campaign) => ({ type: "AdCampaign" as const, id: campaign.id }))] : [{ type: "AdCampaign", id: `ACCOUNT-${accountId}` }],
+      providesTags: (result) => result?.data.map((campaign) => ({ type: "AdCampaign" as const, id: campaign.id })) ?? [],
     }),
     getAdCampaign: builder.query<AdCampaign, string>({
       query: (campaignId) => `ads/campaigns/${campaignId}`,

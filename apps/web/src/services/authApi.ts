@@ -4,7 +4,6 @@ import type { ApiEnvelope, AuthSession, ForgotPasswordRequest, InvitationRequest
 
 interface RegisterResult { emailVerificationRequired: boolean; messageKey: string }
 interface MessageResult { messageKey: string }
-interface RefreshResult { accessToken: string }
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -48,14 +47,6 @@ export const authApi = baseApi.injectEndpoints({
         catch { /* Errors are exposed through the mutation result. */ }
       },
     }),
-    refresh: builder.mutation<RefreshResult, void>({
-      query: () => ({ url: "auth/refresh", method: "POST" }),
-      transformResponse: (response: ApiEnvelope<RefreshResult>) => response.data,
-      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
-        try { const { data } = await queryFulfilled; dispatch(setCredentials({ accessToken: data.accessToken })); }
-        catch { dispatch(clearCredentials()); }
-      },
-    }),
     logout: builder.mutation<MessageResult, void>({
       query: () => ({ url: "auth/logout", method: "POST" }),
       transformResponse: (response: ApiEnvelope<MessageResult>) => response.data,
@@ -66,9 +57,8 @@ export const authApi = baseApi.injectEndpoints({
     getMe: builder.query<Principal, void>({
       query: () => "auth/me",
       transformResponse: (response: ApiEnvelope<Principal>) => response.data,
-      providesTags: ["Auth"],
     }),
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation, useVerifyEmailMutation, useAcceptInvitationMutation, useForgotPasswordMutation, useResetPasswordMutation, useRefreshMutation, useLogoutMutation, useGetMeQuery } = authApi;
+export const { useLoginMutation, useRegisterMutation, useVerifyEmailMutation, useAcceptInvitationMutation, useForgotPasswordMutation, useResetPasswordMutation, useLogoutMutation, useGetMeQuery } = authApi;

@@ -32,7 +32,7 @@ export default function HomePage() {
           <p className="mt-5 text-xs text-muted-foreground">No credit card required · Connect your store when you’re ready</p>
         </div>
         <div className="relative mx-auto w-full max-w-xl">
-          <div className="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-primary/10 via-transparent to-teal-200/30 blur-xl" />
+          <div className="absolute -inset-5 rounded-[2rem] bg-linear-to-br from-primary/10 via-transparent to-primary/20 blur-xl" />
           <div className="relative rounded-2xl border bg-card p-5 shadow-xl shadow-foreground/[0.06] sm:p-7">
             <div className="flex items-center justify-between border-b pb-5"><div><p className="text-sm font-semibold">Store snapshot</p><p className="mt-1 text-xs text-muted-foreground">A connected view of your business</p></div><span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"><span className="size-1.5 rounded-full bg-emerald-500"/>Connected</span></div>
             <div className="grid grid-cols-2 gap-3 py-5"><div className="rounded-xl bg-muted/70 p-4"><p className="text-xs text-muted-foreground">Orders</p><p className="mt-2 text-2xl font-semibold tracking-tight">Your data</p><p className="mt-1 text-xs text-muted-foreground">Synced from your store</p></div><div className="rounded-xl bg-muted/70 p-4"><p className="text-xs text-muted-foreground">Products</p><p className="mt-2 text-2xl font-semibold tracking-tight">In one place</p><p className="mt-1 text-xs text-muted-foreground">Easy to explore</p></div></div>

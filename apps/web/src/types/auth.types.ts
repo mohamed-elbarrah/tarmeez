@@ -17,11 +17,6 @@ export interface ApiEnvelope<T> {
   data: T;
 }
 
-export interface ApiFailure {
-  success: false;
-  error: { key: string; statusCode: number; details?: unknown };
-}
-
 export interface RegisterRequest {
   name: string;
   email: string;
