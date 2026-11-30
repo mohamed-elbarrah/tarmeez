@@ -45,6 +45,15 @@ export class AdsSyncProcessor extends WorkerHost {
         );
         return;
       }
+      if (account.isTestAccount) {
+        const counts = await this.repository.syncMetaTestAccountDay(
+          account,
+          formatDate(run.rangeTo),
+        );
+        await this.repository.finishSyncRun(run.id, 'SUCCEEDED', undefined, counts);
+        await this.repository.markAccountSynced(account.id, true);
+        return;
+      }
       if (
         account.authorization.tokenExpiresAt &&
         account.authorization.tokenExpiresAt <= new Date()

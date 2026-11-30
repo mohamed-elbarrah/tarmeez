@@ -84,7 +84,7 @@ describe('AdsRepository.upsertAccountCampaignInsights', () => {
 });
 
 describe('AdsRepository.generateMetaTestAccount', () => {
-  it('seeds a deterministic campaign-level Meta test account with a rolling month of metrics', async () => {
+  it('seeds randomized campaign-level Meta insights for each of the last 30 local dates', async () => {
     const campaignUpsert = vi.fn().mockImplementation(
       ({
         where,
@@ -121,7 +121,7 @@ describe('AdsRepository.generateMetaTestAccount', () => {
         create: vi.fn().mockResolvedValue({ id: 'authorization-1' }),
       },
       adCampaign: { upsert: campaignUpsert },
-      adCampaignDailyMetric: { upsert: metricUpsert },
+      adCampaignDailyMetric: { count: vi.fn().mockResolvedValue(0), upsert: metricUpsert },
     };
     const prisma = {
       $transaction: vi.fn(async (callback: (tx: unknown) => Promise<unknown>) =>
@@ -133,7 +133,7 @@ describe('AdsRepository.generateMetaTestAccount', () => {
     const result = await repository.generateMetaTestAccount({
       merchantId: 'merchant-1',
       ownerUserId: 'owner-1',
-    });
+    }, { random: () => 0.5, now: new Date('2026-11-30T12:00:00Z') });
 
     expect(result).toMatchObject({ id: 'test-account' });
     expect(transaction.adAccountConnection.upsert).toHaveBeenCalledWith(
@@ -152,10 +152,97 @@ describe('AdsRepository.generateMetaTestAccount', () => {
     );
     expect(campaignUpsert).toHaveBeenCalledTimes(6);
     expect(metricUpsert).toHaveBeenCalledTimes(180);
+    const dates = new Set(metricUpsert.mock.calls.map(([input]) => input.create.reportDate.toISOString().slice(0, 10)));
+    expect(dates.size).toBe(30);
     const stored = metricUpsert.mock.calls.find(
       ([input]) => input.create.metaRaw.objective === 'OUTCOME_APP_PROMOTION',
     )?.[0].create;
     expect(stored.currency).toBe('MAD');
     expect(stored.reportedAppInstalls).toBeGreaterThan(0n);
+    expect(stored.metaRaw.account_id).toBe(account.externalAccountId);
+    expect(stored.metaRaw).not.toHaveProperty('ad_id');
+  });
+
+  it('does not regenerate existing test-account history', async () => {
+    const account = {
+      id: 'test-account', name: 'Meta test account · Morocco', ownerUserId: 'owner-1', provider: 'META',
+      externalAccountId: 'test-meta-merchant-1', currency: 'MAD', reportingTimeZone: 'Africa/Casablanca',
+      status: 'CONNECTED', lastCampaignSyncAt: new Date(), lastMetricsSyncAt: new Date(),
+    };
+    const metricUpsert = vi.fn();
+    const transaction = {
+      adAccountConnection: {
+        findUnique: vi.fn().mockResolvedValue({ authorizationId: 'authorization-1' }),
+        upsert: vi.fn().mockResolvedValue(account),
+      },
+      adAuthorization: { create: vi.fn() },
+      adCampaign: { upsert: vi.fn().mockResolvedValue({ id: 'campaign-1' }) },
+      adCampaignDailyMetric: { count: vi.fn().mockResolvedValue(1), upsert: metricUpsert },
+    };
+    const repository = new AdsRepository({
+      $transaction: vi.fn(async (callback: (tx: unknown) => Promise<unknown>) => callback(transaction)),
+    } as never);
+
+    await repository.generateMetaTestAccount(
+      { merchantId: 'merchant-1', ownerUserId: 'owner-1' },
+      { random: () => 0.5, now: new Date('2026-11-30T12:00:00Z') },
+    );
+
+    expect(transaction.adCampaignDailyMetric.count).toHaveBeenCalled();
+    expect(metricUpsert).not.toHaveBeenCalled();
+    expect(transaction.adAuthorization.create).not.toHaveBeenCalled();
+  });
+});
+
+describe('AdsRepository.syncMetaTestAccountDay', () => {
+  it('reconciles a sparse campaign snapshot for only the requested date', async () => {
+    const campaigns = [
+      '120210000001', '120210000002', '120210000003',
+      '120210000004', '120210000005', '120210000006',
+    ].map((externalCampaignId) => ({ id: `internal-${externalCampaignId}`, externalCampaignId }));
+    const campaignFindMany = vi.fn().mockResolvedValue(campaigns);
+    const metricDeleteMany = vi.fn().mockResolvedValue({ count: 1 });
+    const metricUpsert = vi.fn().mockResolvedValue({});
+    const transaction = {
+      adCampaign: { findMany: campaignFindMany },
+      adCampaignDailyMetric: { deleteMany: metricDeleteMany, upsert: metricUpsert },
+    };
+    const repository = new AdsRepository({
+      $transaction: vi.fn(async (callback: (tx: unknown) => Promise<unknown>) => callback(transaction)),
+    } as never);
+    let randomCalls = 0;
+
+    const result = await repository.syncMetaTestAccountDay(
+      { id: 'test-account', externalAccountId: 'test-meta-merchant-1', currency: 'MAD' },
+      '2026-11-30',
+      () => (randomCalls++ === 0 ? 0.99 : 0.5),
+    );
+
+    expect(result).toEqual({ campaigns: 5, metrics: 5 });
+    expect(campaignFindMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { accountConnectionId: 'test-account' },
+    }));
+    expect(metricDeleteMany).toHaveBeenCalledWith({
+      where: {
+        campaignId: { in: ['internal-120210000001'] },
+        reportDate: new Date('2026-11-30T00:00:00.000Z'),
+      },
+    });
+    expect(metricUpsert).toHaveBeenCalledTimes(5);
+    expect(metricUpsert.mock.calls.every(([input]) => input.create.reportDate.toISOString() === '2026-11-30T00:00:00.000Z')).toBe(true);
+    expect(metricUpsert.mock.calls.every(([input]) => input.create.metaRaw.account_id === 'test-meta-merchant-1')).toBe(true);
+  });
+});
+
+describe('AdsRepository.listConnectedAccountsForSync', () => {
+  it('includes connected test accounts in scheduled sync discovery', async () => {
+    const findMany = vi.fn().mockResolvedValue([]);
+    const repository = new AdsRepository({ adAccountConnection: { findMany } } as never);
+
+    await repository.listConnectedAccountsForSync();
+
+    const query = findMany.mock.calls[0][0];
+    expect(query.where.status).toBe('CONNECTED');
+    expect(query.where.isTestAccount).not.toBe(false);
   });
 });

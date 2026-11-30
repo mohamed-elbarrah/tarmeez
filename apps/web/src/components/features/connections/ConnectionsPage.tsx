@@ -70,7 +70,7 @@ function MetaAccountRow({ account, isOwner }: { account: AdAccountConnection; is
     <TableCell className="whitespace-nowrap text-muted-foreground">{account.lastMetricsSyncAt ? <bdi>{formatDate(account.lastMetricsSyncAt)}</bdi> : t("list.notSynced")}</TableCell>
     <TableCell className="pe-4"><div className="flex justify-end gap-1.5">
       <Button asChild variant="outline" size="sm" className="min-h-11 rounded-lg"><Link href={`/ads?accountId=${account.id}`}>{t("list.campaigns")} <ArrowRight className="size-3.5 rtl:rotate-180" /></Link></Button>
-      {isOwner && account.status === "CONNECTED" && !account.isTestAccount && <Button size="sm" variant="outline" className="min-h-11 rounded-lg" disabled={syncState.isLoading} onClick={() => void runSync()}><RefreshCw className={`size-3.5 ${syncState.isLoading ? "motion-safe:animate-spin" : ""}`} />{t("common.sync")}</Button>}
+      {isOwner && account.status === "CONNECTED" && <Button size="sm" variant="outline" className="min-h-11 rounded-lg" disabled={syncState.isLoading} onClick={() => void runSync()}><RefreshCw className={`size-3.5 ${syncState.isLoading ? "motion-safe:animate-spin" : ""}`} />{t("common.sync")}</Button>}
       {isOwner && <Button variant="ghost" size="sm" className="min-h-11 text-destructive" disabled={disconnectState.isLoading} onClick={() => void runDisconnect()}>{t(disconnectState.isLoading ? "common.disconnecting" : "list.disconnect")}</Button>}
     </div>{(syncState.error || disconnectState.error) && <ConnectionApiError error={syncState.error ?? disconnectState.error} className="mt-1 whitespace-normal text-end text-xs text-destructive" />}</TableCell>
   </TableRow>;

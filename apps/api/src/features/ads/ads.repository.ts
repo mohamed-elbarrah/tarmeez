@@ -3,6 +3,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { MetaCampaign, MetaCampaignInsight } from './meta.provider.js';
 import { normalizeMetaInsight } from './meta-metric-normalizer.js';
+import { generateTestCampaignInsights, metaTestCampaigns } from './meta-test-account.simulator.js';
 
 @Injectable()
 export class AdsRepository {
@@ -153,22 +154,8 @@ export class AdsRepository {
   async generateMetaTestAccount(input: {
     merchantId: string;
     ownerUserId: string;
-  }) {
+  }, options: { random?: () => number; now?: Date } = {}) {
     const externalAccountId = `test-meta-${input.merchantId}`;
-    const from = new Date();
-    from.setUTCDate(from.getUTCDate() - 29);
-    const dates: string[] = [];
-    for (let day = 0; day < 30; day += 1) {
-      const date = new Date(
-        Date.UTC(
-          from.getUTCFullYear(),
-          from.getUTCMonth(),
-          from.getUTCDate() + day,
-        ),
-      );
-      dates.push(date.toISOString().slice(0, 10));
-    }
-    const campaigns = testCampaigns;
     return this.prisma.$transaction(async (tx) => {
       const prior = await tx.adAccountConnection.findUnique({
         where: {
@@ -219,7 +206,8 @@ export class AdsRepository {
           lastMetricsSyncAt: new Date(),
         },
       });
-      for (const campaignSpec of campaigns) {
+      const campaignIds = new Map<string, string>();
+      for (const campaignSpec of metaTestCampaigns) {
         const campaign = await tx.adCampaign.upsert({
           where: {
             accountConnectionId_externalCampaignId: {
@@ -240,28 +228,83 @@ export class AdsRepository {
             objective: campaignSpec.objective,
             configuredStatus: 'ACTIVE',
           },
+          select: { id: true },
         });
-        for (let index = 0; index < dates.length; index += 1) {
-          const row = testInsight(campaignSpec, dates[index], index);
-          const data = metricData(campaign.id, 'MAD', {
-            campaign_id: campaignSpec.id,
-            date_start: dates[index],
-            date_stop: dates[index],
-            raw: row,
-          });
-          await tx.adCampaignDailyMetric.upsert({
-            where: {
-              campaignId_reportDate: {
-                campaignId: campaign.id,
-                reportDate: new Date(`${dates[index]}T00:00:00.000Z`),
+        campaignIds.set(campaignSpec.id, campaign.id);
+      }
+      const existingMetrics = await tx.adCampaignDailyMetric.count({
+        where: { campaign: { accountConnectionId: account.id } },
+      });
+      if (existingMetrics === 0) {
+        const random = options.random ?? Math.random;
+        const today = localDateOnly(
+          options.now ?? new Date(),
+          account.reportingTimeZone,
+        ).toISOString().slice(0, 10);
+        for (let dayOffset = 29; dayOffset >= 0; dayOffset -= 1) {
+          const date = addDateDays(today, -dayOffset);
+          const insights = generateTestCampaignInsights(
+            date,
+            account.externalAccountId,
+            random,
+          );
+          for (const insight of insights) {
+            const campaignId = campaignIds.get(insight.campaign_id);
+            if (!campaignId) throw new Error('Test insight references an unknown campaign');
+            const data = metricData(campaignId, 'MAD', insight);
+            await tx.adCampaignDailyMetric.upsert({
+              where: {
+                campaignId_reportDate: {
+                  campaignId,
+                  reportDate: data.reportDate,
+                },
               },
-            },
-            create: data,
-            update: data,
-          });
+              create: data,
+              update: data,
+            });
+          }
         }
       }
       return account;
+    });
+  }
+
+  async syncMetaTestAccountDay(
+    account: { id: string; externalAccountId: string; currency: string | null },
+    date: string,
+    random: () => number = Math.random,
+  ) {
+    const insights = generateTestCampaignInsights(date, account.externalAccountId, random);
+    return this.prisma.$transaction(async (tx) => {
+      const campaigns = await tx.adCampaign.findMany({
+        where: { accountConnectionId: account.id },
+        select: { id: true, externalCampaignId: true },
+      });
+      const campaignByExternalId = new Map(
+        campaigns.map((campaign) => [campaign.externalCampaignId, campaign.id]),
+      );
+      const activeCampaignIds = new Set(insights.map((insight) => insight.campaign_id));
+      const omittedCampaignIds = campaigns
+        .filter((campaign) => !activeCampaignIds.has(campaign.externalCampaignId))
+        .map((campaign) => campaign.id);
+      const reportDate = new Date(`${date}T00:00:00.000Z`);
+
+      if (omittedCampaignIds.length > 0) {
+        await tx.adCampaignDailyMetric.deleteMany({
+          where: { campaignId: { in: omittedCampaignIds }, reportDate },
+        });
+      }
+      for (const insight of insights) {
+        const campaignId = campaignByExternalId.get(insight.campaign_id);
+        if (!campaignId) throw new Error('Test insight references an unknown campaign');
+        const data = metricData(campaignId, account.currency, insight);
+        await tx.adCampaignDailyMetric.upsert({
+          where: { campaignId_reportDate: { campaignId, reportDate: data.reportDate } },
+          create: data,
+          update: data,
+        });
+      }
+      return { campaigns: activeCampaignIds.size, metrics: insights.length };
     });
   }
 
@@ -301,7 +344,6 @@ export class AdsRepository {
     return this.prisma.adAccountConnection.findMany({
       where: {
         status: 'CONNECTED',
-        isTestAccount: false,
         authorization: {
           status: 'CONNECTED',
           OR: [
@@ -617,142 +659,30 @@ export class AdsRepository {
   }
 }
 
-const testCampaigns = [
-  {
-    id: '120210000001',
-    name: 'حملة مبيعات - متجر إلكتروني',
-    objective: 'OUTCOME_SALES',
-    kind: 'sales',
-  },
-  {
-    id: '120210000002',
-    name: 'حملة عقارات - عملاء محتملين',
-    objective: 'OUTCOME_LEADS',
-    kind: 'leads',
-  },
-  {
-    id: '120210000003',
-    name: 'حملة زيارات المدونة',
-    objective: 'OUTCOME_TRAFFIC',
-    kind: 'traffic',
-  },
-  {
-    id: '120210000004',
-    name: 'حملة تفاعل مع الريلز',
-    objective: 'OUTCOME_ENGAGEMENT',
-    kind: 'engagement',
-  },
-  {
-    id: '120210000005',
-    name: 'حملة وعي بالعلامة التجارية',
-    objective: 'OUTCOME_AWARENESS',
-    kind: 'awareness',
-  },
-  {
-    id: '120210000006',
-    name: 'حملة تثبيت التطبيق - أندرويد',
-    objective: 'OUTCOME_APP_PROMOTION',
-    kind: 'app',
-  },
-] as const;
-
-function testInsight(
-  campaign: (typeof testCampaigns)[number],
-  date: string,
-  index: number,
-): Record<string, unknown> {
-  const seed = (index * 97 + Number(campaign.id.slice(-2)) * 17) % 300;
-  const spend =
-    campaign.kind === 'sales'
-      ? 422.63 + seed
-      : campaign.kind === 'leads'
-        ? 179.17 + seed / 2
-        : campaign.kind === 'traffic'
-          ? 87.24 + seed / 3
-          : campaign.kind === 'app'
-            ? 231.1 + seed / 2
-            : 83.44 + seed / 4;
-  const impressions = Math.round(spend * (campaign.kind === 'sales' ? 34 : 45));
-  const clicks = Math.round(impressions * 0.038);
-  const linkClicks = Math.round(clicks * 0.7);
-  const resultType =
-    campaign.kind === 'sales'
-      ? 'omni_purchase'
-      : campaign.kind === 'leads'
-        ? 'lead'
-        : campaign.kind === 'app'
-          ? 'mobile_app_install'
-          : null;
-  const result = resultType
-    ? Math.max(
-        1,
-        Math.round(
-          spend /
-            (campaign.kind === 'sales'
-              ? 35
-              : campaign.kind === 'leads'
-                ? 14
-                : 5),
-        ),
-      )
-    : null;
-  const actions: Array<{ action_type: string; value: string }> = [
-    { action_type: 'page_engagement', value: String(Math.round(clicks * 1.2)) },
-    { action_type: 'link_click', value: String(linkClicks) },
-  ];
-  if (campaign.kind === 'sales' && result !== null) {
-    actions.push(
-      { action_type: 'purchase', value: String(result) },
-      { action_type: 'omni_purchase', value: String(result) },
-    );
-  } else if (resultType && result !== null)
-    actions.push({ action_type: resultType, value: String(result) });
-  const revenue =
-    campaign.kind === 'sales' && result !== null ? result * 220 : null;
-  return {
-    date_start: date,
-    date_stop: date,
-    account_id: '2284881682425408',
-    account_currency: 'MAD',
-    campaign_id: campaign.id,
-    campaign_name: campaign.name,
-    objective: campaign.objective,
-    spend: spend.toFixed(2),
-    impressions: String(impressions),
-    reach: String(Math.round(impressions * 0.82)),
-    frequency: '1.225550',
-    clicks: String(clicks),
-    inline_link_clicks: String(linkClicks),
-    cpc: (spend / clicks).toFixed(6),
-    cpm: ((spend * 1000) / impressions).toFixed(6),
-    ctr: ((clicks * 100) / impressions).toFixed(6),
-    actions,
-    cost_per_action_type:
-      resultType && result !== null
-        ? [{ action_type: resultType, value: (spend / result).toFixed(6) }]
-        : [],
-    ...(revenue !== null
-      ? {
-          action_values: [
-            { action_type: 'purchase', value: String(revenue) },
-            { action_type: 'omni_purchase', value: String(revenue) },
-          ],
-          purchase_roas: [
-            {
-              action_type: 'omni_purchase',
-              value: (revenue / spend).toFixed(6),
-            },
-          ],
-        }
-      : {}),
-  };
-}
-
 function parseDate(value: string | undefined): Date | undefined {
   if (!value) return undefined;
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? undefined : date;
 }
+
+function localDateOnly(now: Date, timeZone?: string | null): Date {
+  const zone = timeZone ?? 'UTC';
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: zone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return new Date(`${values.year}-${values.month}-${values.day}T00:00:00.000Z`);
+}
+
+function addDateDays(date: string, offset: number): string {
+  const shifted = new Date(`${date}T00:00:00.000Z`);
+  shifted.setUTCDate(shifted.getUTCDate() + offset);
+  return shifted.toISOString().slice(0, 10);
+}
+
 function metricData(
   campaignId: string,
   currency: string | null,

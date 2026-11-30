@@ -257,15 +257,16 @@ export class AdsService {
   }
 
   async syncAccount(userId: string, accountId: string) {
+    const membership = await this.readMembership(userId);
     const account = await this.repository.findAccountForOwner(
-      (await this.readMembership(userId)).merchantId,
+      membership.merchantId,
       userId,
       accountId,
     );
-    if (account?.isTestAccount)
+    if (!account || account.status !== 'CONNECTED')
       throw new AppException(
-        'errors.ads.test_account_sync_disabled',
-        HttpStatus.CONFLICT,
+        'errors.ads.account_not_found',
+        HttpStatus.NOT_FOUND,
       );
     const result = await this.sync.enqueueAccount(userId, accountId, 'MANUAL');
     if (!result.queued)
