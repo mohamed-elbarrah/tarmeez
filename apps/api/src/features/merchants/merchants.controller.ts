@@ -93,6 +93,9 @@ export class MerchantsController {
     @CurrentUser() user: AuthUser,
     @Body() input: UpdateMerchantSettingsDto,
   ) {
-    return this.merchantsService.updateReportingCurrency(user.id, input.reportingCurrency);
+    return this.merchantsService.updateReportingCurrency(
+      user.id,
+      input.reportingCurrency,
+    );
   }
 }

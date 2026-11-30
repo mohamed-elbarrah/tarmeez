@@ -61,7 +61,10 @@ export class MerchantsService {
       reportingCurrency,
     );
     if (!updated || updated.merchant.id !== membership.merchant.id) {
-      throw new AppException('errors.merchant.owner_required', HttpStatus.FORBIDDEN);
+      throw new AppException(
+        'errors.merchant.owner_required',
+        HttpStatus.FORBIDDEN,
+      );
     }
     return { reportingCurrency: updated.merchant.reportingCurrency };
   }
@@ -77,7 +80,8 @@ export class MerchantsService {
 
   async getInvitations(userId: string): Promise<MerchantInvitation[]> {
     await this.requireOwner(userId);
-    const invitations = await this.merchantsRepository.findMyInvitations(userId);
+    const invitations =
+      await this.merchantsRepository.findMyInvitations(userId);
     if (!invitations) {
       throw new AppException('errors.merchant.not_found', HttpStatus.NOT_FOUND);
     }
@@ -221,8 +225,7 @@ export class MerchantsService {
       createdAt: membership.createdAt.toISOString(),
       user: {
         ...membership.user,
-        emailVerifiedAt:
-          membership.user.emailVerifiedAt?.toISOString() ?? null,
+        emailVerifiedAt: membership.user.emailVerifiedAt?.toISOString() ?? null,
       },
       merchant: {
         ...membership.merchant,
