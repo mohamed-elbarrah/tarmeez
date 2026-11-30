@@ -8,7 +8,7 @@ export type FxRate = { rate: string; source: 'TEST_FIXTURE'; effectiveDate: stri
 const usdPerUnit: Record<SupportedReportingCurrency, string> = {
   USD: '1', SAR: '0.266667', AED: '0.272294', KWD: '3.252032', BHD: '2.652520',
   EUR: '1.080000', GBP: '1.270000', JPY: '0.006667', CAD: '0.740000', AUD: '0.660000',
-  INR: '0.012000', EGP: '0.020000', TRY: '0.030000',
+  INR: '0.012000', EGP: '0.020000', TRY: '0.030000', MAD: '0.100000',
 };
 
 export function getFixtureFxRate(from: string, to: string, effectiveDate: string): FxRate | null {

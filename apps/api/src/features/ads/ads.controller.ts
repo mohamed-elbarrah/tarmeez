@@ -39,6 +39,9 @@ export class AdsController {
   @Get('connections/ads') @UseGuards(JwtAuthGuard, RolesGuard) @Roles(UserRole.MERCHANT)
   accounts(@CurrentUser() user: AuthUser) { return this.ads.listAccounts(user.id); }
 
+  @Post('connections/ads/meta-test-account') @UseGuards(JwtAuthGuard, RolesGuard) @Roles(UserRole.MERCHANT)
+  generateMetaTestAccount(@CurrentUser() user: AuthUser) { return this.ads.generateMetaTestAccount(user.id); }
+
   @Delete('connections/ads/:accountId') @UseGuards(JwtAuthGuard, RolesGuard) @Roles(UserRole.MERCHANT)
   disconnect(@CurrentUser() user: AuthUser, @Param('accountId') id: string) { return this.ads.disconnect(user.id, id); }
 

@@ -11,6 +11,7 @@ export interface AdAccountConnection {
   currency: string | null;
   reportingTimeZone: string | null;
   status: AdConnectionStatus;
+  isTestAccount: boolean;
   lastCampaignSyncAt: string | null;
   lastMetricsSyncAt: string | null;
 }
@@ -40,10 +41,18 @@ export interface AdMetric {
   reportDate: string;
   currency: string | null;
   spend: string | null;
+  cpc: string | null;
+  cpm: string | null;
+  ctr: string | null;
   impressions: string | null;
   clicks: string | null;
   reportedPurchases: string | null;
   reportedPurchaseValue: string | null;
+  reportedLeads: string | null;
+  reportedAppInstalls: string | null;
+  actionCounts: Record<string, string>;
+  actionValues: Record<string, string>;
+  actionCosts: Record<string, string>;
   retrievedAt: string;
 }
 

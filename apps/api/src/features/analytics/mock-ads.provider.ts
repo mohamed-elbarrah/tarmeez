@@ -47,6 +47,7 @@ export class MockAdsProvider {
             reportedPurchases: purchaseCount,
             reportedPurchaseValue: purchaseCount === null ? null : (Number(purchaseCount) * (80 + seed % 220)).toFixed(2),
             reportedLeads: campaign.goal === 'LEADS' ? String(seed % 11) : null,
+            reportedAppInstalls: null,
             providerReportedPurchaseRoas: purchaseCount && spend > 0
               ? ((Number(purchaseCount) * (80 + seed % 220)) / spend).toFixed(4)
               : null,

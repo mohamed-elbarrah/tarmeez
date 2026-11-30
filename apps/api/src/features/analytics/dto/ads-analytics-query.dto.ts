@@ -1,7 +1,7 @@
 import { IsDateString, IsIn, IsOptional, IsString, Matches, Validate, ValidatorConstraint, type ValidatorConstraintInterface, type ValidationArguments } from 'class-validator';
 
 export const analyticsPlatforms = ['ALL', 'META', 'GOOGLE', 'TIKTOK', 'SNAPCHAT'] as const;
-export const analyticsGoals = ['ALL', 'SALES', 'LEADS', 'TRAFFIC', 'AWARENESS', 'UNKNOWN'] as const;
+export const analyticsGoals = ['ALL', 'SALES', 'LEADS', 'TRAFFIC', 'AWARENESS', 'ENGAGEMENT', 'APP_PROMOTION', 'UNKNOWN'] as const;
 
 @ValidatorConstraint({ name: 'adsDateRange', async: false })
 class AdsDateRangeConstraint implements ValidatorConstraintInterface {

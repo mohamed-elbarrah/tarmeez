@@ -67,7 +67,7 @@ export class MetaProvider {
 
   async getAccountCampaignInsights(token: string, accountId: string, from: string, to: string): Promise<MetaCampaignInsight[]> {
     const url = new URL(`${GRAPH_BASE}/${adAccountPath(accountId)}/insights`);
-    url.searchParams.set('fields', 'campaign_id,campaign_name,objective,optimization_goal,account_currency,attribution_setting,date_start,date_stop,spend,impressions,reach,frequency,clicks,unique_clicks,inline_link_clicks,outbound_clicks,actions,action_values,results,cost_per_result,cost_per_action_type,purchase_roas,website_purchase_roas,mobile_app_purchase_roas,video_play_actions,video_p25_watched_actions,video_p50_watched_actions,video_p75_watched_actions,video_p100_watched_actions,video_30_sec_watched_actions');
+    url.searchParams.set('fields', 'campaign_id,campaign_name,objective,optimization_goal,account_currency,attribution_setting,date_start,date_stop,spend,impressions,reach,frequency,clicks,unique_clicks,inline_link_clicks,outbound_clicks,cpc,cpm,ctr,actions,action_values,results,cost_per_result,cost_per_action_type,purchase_roas,website_purchase_roas,mobile_app_purchase_roas,video_play_actions,video_p25_watched_actions,video_p50_watched_actions,video_p75_watched_actions,video_p100_watched_actions,video_30_sec_watched_actions');
     url.searchParams.set('level', 'campaign');
     url.searchParams.set('time_range', JSON.stringify({ since: from, until: to }));
     url.searchParams.set('time_increment', '1');

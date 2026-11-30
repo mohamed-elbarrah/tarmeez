@@ -5,7 +5,8 @@ describe('test FX fixture rates', () => {
     expect(getFixtureFxRate('SAR', 'USD', '2026-11-29')).toMatchObject({ rate: '0.266667', source: 'TEST_FIXTURE' });
     expect(getFixtureFxRate('EUR', 'USD', '2026-11-29')?.rate).toBe('1.08');
     expect(getFixtureFxRate('USD', 'USD', '2026-11-29')?.rate).toBe('1');
-    expect(supportedReportingCurrencies).toHaveLength(13);
+    expect(getFixtureFxRate('MAD', 'USD', '2026-11-29')).toMatchObject({ source: 'TEST_FIXTURE' });
+    expect(supportedReportingCurrencies).toHaveLength(14);
   });
 
   it('converts amount while preserving native currency and returns null for unsupported rates', () => {

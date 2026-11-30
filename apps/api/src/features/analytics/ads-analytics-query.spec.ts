@@ -10,6 +10,11 @@ describe('AdsAnalyticsQueryDto', () => {
     expect(query.goal).toBe('ALL');
   });
 
+  it.each(['ENGAGEMENT', 'APP_PROMOTION'])('accepts the %s Meta goal filter', async (goal) => {
+    const query = plainToInstance(AdsAnalyticsQueryDto, { from: '2026-11-23', to: '2026-11-29', goal });
+    expect(await validate(query)).toHaveLength(0);
+  });
+
   it.each([
     { from: 'bad', to: '2026-11-29' },
     { from: '2026-11-30', to: '2026-11-29' },

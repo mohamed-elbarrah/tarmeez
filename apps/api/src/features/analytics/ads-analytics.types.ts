@@ -3,7 +3,7 @@ import type { FxRate } from './ads-fx-rates.js';
 
 export type AdsPlatform = 'META' | 'GOOGLE' | 'TIKTOK' | 'SNAPCHAT';
 export type DataSource = 'LIVE' | 'MOCK';
-export type AdsClickDefinition = 'META_ALL_CLICKS' | 'META_OUTBOUND_CLICKS' | 'GOOGLE_CLICKS' | 'TIKTOK_CLICKS' | 'SNAPCHAT_SWIPES';
+export type AdsClickDefinition = 'META_ALL_CLICKS' | 'META_OUTBOUND_CLICKS' | 'META_INLINE_LINK_CLICKS' | 'GOOGLE_CLICKS' | 'TIKTOK_CLICKS' | 'SNAPCHAT_SWIPES';
 
 export interface AdsAnalyticsDailyRecord {
   platform: AdsPlatform;
@@ -24,6 +24,7 @@ export interface AdsAnalyticsDailyRecord {
   reportedPurchases: string | null;
   reportedPurchaseValue: string | null;
   reportedLeads: string | null;
+  reportedAppInstalls: string | null;
   providerReportedPurchaseRoas: string | null;
   retrievedAt: Date | null;
 }
@@ -50,6 +51,7 @@ export interface AdsAnalyticsTotals {
   reportedPurchaseValue: ConvertedMoney;
   reportedPurchaseValueRoas: string | null;
   reportedLeads: string | null;
+  reportedAppInstalls: string | null;
   providerReportedPurchaseRoas: string | null;
   campaignCount: number;
   dataSource: DataSource | 'MIXED' | 'NONE';

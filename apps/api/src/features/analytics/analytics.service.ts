@@ -173,6 +173,7 @@ function summarize(rows: AdsAnalyticsDailyRecord[], currency: string, missingFx:
     reportedPurchaseValue,
     reportedPurchaseValueRoas: purchaseValueRoas,
     reportedLeads: sumCounts(rows.map((row) => row.reportedLeads)),
+    reportedAppInstalls: sumCounts(rows.map((row) => row.reportedAppInstalls)),
     providerReportedPurchaseRoas: weightedProviderRoas(rows, currency),
     campaignCount: new Set(rows.map((row) => `${row.platform}:${row.accountId}:${row.campaignId}`)).size,
     dataSource: sources.size === 0 ? 'NONE' : sources.size > 1 ? 'MIXED' : [...sources][0],

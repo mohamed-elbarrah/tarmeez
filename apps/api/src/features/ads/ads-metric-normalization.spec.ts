@@ -51,4 +51,17 @@ describe('normalizeMetaInsight', () => {
     });
     expect(normalizeMetaInsight({ account_currency: ' ' }, 'campaign-3', '2026-11-29', 'EUR').currency).toBe('EUR');
   });
+
+  it('normalizes numeric cost values and selects app installs and inline traffic clicks', () => {
+    const normalized = normalizeMetaInsight({
+      clicks: '673', inline_link_clicks: '471', cpc: '0.777058', cpm: '29.449396', ctr: '3.792263',
+      actions: [{ action_type: 'mobile_app_install', value: '43' }],
+      cost_per_action_type: [{ action_type: 'mobile_app_install', value: 5.374419 }],
+    }, 'campaign-4', '2026-11-29', 'MAD');
+    expect(normalized).toMatchObject({
+      inlineLinkClicks: '471', reportedAppInstalls: '43',
+      cpc: '0.777058', cpm: '29.449396', ctr: '3.792263',
+      actionCosts: { mobile_app_install: '5.374419' },
+    });
+  });
 });

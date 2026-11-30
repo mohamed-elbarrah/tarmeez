@@ -24,6 +24,11 @@ export const adsApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiEnvelope<AdAccountConnection[]>) => response.data,
       providesTags: (result) => result ? [{ type: "AdAccount", id: "LIST" }, ...result.map((account) => ({ type: "AdAccount" as const, id: account.id }))] : [{ type: "AdAccount", id: "LIST" }],
     }),
+    generateMetaTestAccount: builder.mutation<AdAccountConnection, void>({
+      query: () => ({ url: "connections/ads/meta-test-account", method: "POST" }),
+      transformResponse: (response: ApiEnvelope<AdAccountConnection>) => response.data,
+      invalidatesTags: ["AdAccount"],
+    }),
     syncAdAccount: builder.mutation<{ queued: boolean; syncRunId: string }, string>({
       query: (accountId) => ({ url: `connections/ads/${accountId}/sync`, method: "POST" }),
       transformResponse: (response: ApiEnvelope<{ queued: boolean; syncRunId: string }>) => response.data,
@@ -59,4 +64,4 @@ export const adsApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useStartMetaConnectionMutation, useGetMetaIntentQuery, useCompleteMetaConnectionMutation, useGetAdAccountsQuery, useSyncAdAccountMutation, useDisconnectAdAccountMutation, useGetAdCampaignsQuery, useGetAdCampaignQuery, useUpdateAdCampaignStatusMutation, useGetAdStatusActionQuery } = adsApi;
+export const { useStartMetaConnectionMutation, useGetMetaIntentQuery, useCompleteMetaConnectionMutation, useGetAdAccountsQuery, useGenerateMetaTestAccountMutation, useSyncAdAccountMutation, useDisconnectAdAccountMutation, useGetAdCampaignsQuery, useGetAdCampaignQuery, useUpdateAdCampaignStatusMutation, useGetAdStatusActionQuery } = adsApi;

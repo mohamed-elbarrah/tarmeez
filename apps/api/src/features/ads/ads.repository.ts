@@ -49,7 +49,47 @@ export class AdsRepository {
   }
 
   listAccounts(merchantId: string) {
-    return this.prisma.adAccountConnection.findMany({ where: { merchantId }, select: { id: true, ownerUserId: true, provider: true, externalAccountId: true, name: true, currency: true, reportingTimeZone: true, status: true, lastCampaignSyncAt: true, lastMetricsSyncAt: true }, orderBy: { createdAt: 'desc' } });
+    return this.prisma.adAccountConnection.findMany({ where: { merchantId }, select: { id: true, ownerUserId: true, provider: true, externalAccountId: true, name: true, currency: true, reportingTimeZone: true, status: true, isTestAccount: true, lastCampaignSyncAt: true, lastMetricsSyncAt: true }, orderBy: { createdAt: 'desc' } });
+  }
+
+  async generateMetaTestAccount(input: { merchantId: string; ownerUserId: string }) {
+    const externalAccountId = `test-meta-${input.merchantId}`;
+    const from = new Date();
+    from.setUTCDate(from.getUTCDate() - 29);
+    const dates: string[] = [];
+    for (let day = 0; day < 30; day += 1) {
+      const date = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate() + day));
+      dates.push(date.toISOString().slice(0, 10));
+    }
+    const campaigns = testCampaigns;
+    return this.prisma.$transaction(async (tx) => {
+      const prior = await tx.adAccountConnection.findUnique({ where: { provider_externalAccountId: { provider: 'META', externalAccountId } }, select: { authorizationId: true } });
+      const authorizationId = prior?.authorizationId ?? (await tx.adAuthorization.create({
+        data: { merchantId: input.merchantId, ownerUserId: input.ownerUserId, provider: 'META', accessTokenEncrypted: 'TEST_FIXTURE_NO_TOKEN', grantedPermissions: ['ads_read'], status: 'CONNECTED' },
+      })).id;
+      const account = await tx.adAccountConnection.upsert({
+        where: { provider_externalAccountId: { provider: 'META', externalAccountId } },
+        create: { merchantId: input.merchantId, ownerUserId: input.ownerUserId, authorizationId, provider: 'META', externalAccountId, name: 'Meta test account · Morocco', currency: 'MAD', reportingTimeZone: 'Africa/Casablanca', status: 'CONNECTED', isTestAccount: true, lastCampaignSyncAt: new Date(), lastMetricsSyncAt: new Date() },
+        update: { authorizationId, name: 'Meta test account · Morocco', currency: 'MAD', reportingTimeZone: 'Africa/Casablanca', status: 'CONNECTED', isTestAccount: true, lastCampaignSyncAt: new Date(), lastMetricsSyncAt: new Date() },
+      });
+      for (const campaignSpec of campaigns) {
+        const campaign = await tx.adCampaign.upsert({
+          where: { accountConnectionId_externalCampaignId: { accountConnectionId: account.id, externalCampaignId: campaignSpec.id } },
+          create: { merchantId: input.merchantId, accountConnectionId: account.id, externalCampaignId: campaignSpec.id, name: campaignSpec.name, objective: campaignSpec.objective, configuredStatus: 'ACTIVE' },
+          update: { name: campaignSpec.name, objective: campaignSpec.objective, configuredStatus: 'ACTIVE' },
+        });
+        for (let index = 0; index < dates.length; index += 1) {
+          const row = testInsight(campaignSpec, dates[index], index);
+          const data = metricData(campaign.id, 'MAD', { campaign_id: campaignSpec.id, date_start: dates[index], date_stop: dates[index], raw: row });
+          await tx.adCampaignDailyMetric.upsert({
+            where: { campaignId_reportDate: { campaignId: campaign.id, reportDate: new Date(`${dates[index]}T00:00:00.000Z`) } },
+            create: data,
+            update: data,
+          });
+        }
+      }
+      return account;
+    });
   }
 
   findAccountForRead(merchantId: string, id: string) { return this.prisma.adAccountConnection.findFirst({ where: { id, merchantId }, include: { authorization: true } }); }
@@ -60,7 +100,7 @@ export class AdsRepository {
 
   findAccountForSync(id: string) { return this.prisma.adAccountConnection.findUnique({ where: { id }, include: { authorization: true } }); }
 
-  listConnectedAccountsForSync() { return this.prisma.adAccountConnection.findMany({ where: { status: 'CONNECTED', authorization: { status: 'CONNECTED', OR: [{ tokenExpiresAt: null }, { tokenExpiresAt: { gt: new Date() } }] }, merchant: { status: 'ACTIVE' } }, select: { id: true, merchantId: true, reportingTimeZone: true } }); }
+  listConnectedAccountsForSync() { return this.prisma.adAccountConnection.findMany({ where: { status: 'CONNECTED', isTestAccount: false, authorization: { status: 'CONNECTED', OR: [{ tokenExpiresAt: null }, { tokenExpiresAt: { gt: new Date() } }] }, merchant: { status: 'ACTIVE' } }, select: { id: true, merchantId: true, reportingTimeZone: true } }); }
 
   createSyncRun(input: Prisma.AdSyncRunCreateInput) { return this.prisma.adSyncRun.create({ data: input }); }
 
@@ -104,6 +144,9 @@ export class AdsRepository {
           update: {
             currency: data.currency,
             spend: data.spend,
+            cpc: data.cpc,
+            cpm: data.cpm,
+            ctr: data.ctr,
             impressions: data.impressions,
             reach: data.reach,
             frequency: data.frequency,
@@ -113,10 +156,12 @@ export class AdsRepository {
             reportedPurchases: data.reportedPurchases,
             reportedPurchaseValue: data.reportedPurchaseValue,
             reportedLeads: data.reportedLeads,
+            reportedAppInstalls: data.reportedAppInstalls,
             providerReportedPurchaseRoas: data.providerReportedPurchaseRoas,
             clickDefinition: data.clickDefinition,
             actionCounts: data.actionCounts,
             actionValues: data.actionValues,
+            actionCosts: data.actionCosts,
             attributionSetting: data.attributionSetting,
             metaRaw: data.metaRaw,
             metricVersion: 'meta-insights-v2',
@@ -160,6 +205,43 @@ export class AdsRepository {
   updateAction(id: string, state: 'PROCESSING' | 'CONFIRMED' | 'REJECTED' | 'NOT_CONFIRMED', failureCode?: string) { return this.prisma.adCampaignStatusAction.update({ where: { id }, data: { state, failureCode, ...(state !== 'PROCESSING' ? { completedAt: new Date() } : {}) } }); }
 }
 
+const testCampaigns = [
+  { id: '120210000001', name: 'حملة مبيعات - متجر إلكتروني', objective: 'OUTCOME_SALES', kind: 'sales' },
+  { id: '120210000002', name: 'حملة عقارات - عملاء محتملين', objective: 'OUTCOME_LEADS', kind: 'leads' },
+  { id: '120210000003', name: 'حملة زيارات المدونة', objective: 'OUTCOME_TRAFFIC', kind: 'traffic' },
+  { id: '120210000004', name: 'حملة تفاعل مع الريلز', objective: 'OUTCOME_ENGAGEMENT', kind: 'engagement' },
+  { id: '120210000005', name: 'حملة وعي بالعلامة التجارية', objective: 'OUTCOME_AWARENESS', kind: 'awareness' },
+  { id: '120210000006', name: 'حملة تثبيت التطبيق - أندرويد', objective: 'OUTCOME_APP_PROMOTION', kind: 'app' },
+] as const;
+
+function testInsight(campaign: typeof testCampaigns[number], date: string, index: number): Record<string, unknown> {
+  const seed = (index * 97 + Number(campaign.id.slice(-2)) * 17) % 300;
+  const spend = campaign.kind === 'sales' ? 422.63 + seed : campaign.kind === 'leads' ? 179.17 + seed / 2 : campaign.kind === 'traffic' ? 87.24 + seed / 3 : campaign.kind === 'app' ? 231.1 + seed / 2 : 83.44 + seed / 4;
+  const impressions = Math.round(spend * (campaign.kind === 'sales' ? 34 : 45));
+  const clicks = Math.round(impressions * 0.038);
+  const linkClicks = Math.round(clicks * 0.7);
+  const resultType = campaign.kind === 'sales' ? 'omni_purchase' : campaign.kind === 'leads' ? 'lead' : campaign.kind === 'app' ? 'mobile_app_install' : null;
+  const result = resultType ? Math.max(1, Math.round(spend / (campaign.kind === 'sales' ? 35 : campaign.kind === 'leads' ? 14 : 5))) : null;
+  const actions: Array<{ action_type: string; value: string }> = [
+    { action_type: 'page_engagement', value: String(Math.round(clicks * 1.2)) },
+    { action_type: 'link_click', value: String(linkClicks) },
+  ];
+  if (campaign.kind === 'sales' && result !== null) {
+    actions.push({ action_type: 'purchase', value: String(result) }, { action_type: 'omni_purchase', value: String(result) });
+  } else if (resultType && result !== null) actions.push({ action_type: resultType, value: String(result) });
+  const revenue = campaign.kind === 'sales' && result !== null ? result * 220 : null;
+  return {
+    date_start: date, date_stop: date, account_id: '2284881682425408', account_currency: 'MAD',
+    campaign_id: campaign.id, campaign_name: campaign.name, objective: campaign.objective,
+    spend: spend.toFixed(2), impressions: String(impressions), reach: String(Math.round(impressions * 0.82)),
+    frequency: '1.225550', clicks: String(clicks), inline_link_clicks: String(linkClicks),
+    cpc: (spend / clicks).toFixed(6), cpm: (spend * 1000 / impressions).toFixed(6), ctr: (clicks * 100 / impressions).toFixed(6),
+    actions,
+    cost_per_action_type: resultType && result !== null ? [{ action_type: resultType, value: (spend / result).toFixed(6) }] : [],
+    ...(revenue !== null ? { action_values: [{ action_type: 'purchase', value: String(revenue) }, { action_type: 'omni_purchase', value: String(revenue) }], purchase_roas: [{ action_type: 'omni_purchase', value: (revenue / spend).toFixed(6) }] } : {}),
+  };
+}
+
 function parseDate(value: string | undefined): Date | undefined { if (!value) return undefined; const date = new Date(value); return Number.isNaN(date.getTime()) ? undefined : date; }
 function metricData(campaignId: string, currency: string | null, insight: MetaCampaignInsight): Prisma.AdCampaignDailyMetricUncheckedCreateInput {
   const normalized = normalizeMetaInsight(insight.raw, insight.campaign_id, insight.date_start, currency);
@@ -168,6 +250,9 @@ function metricData(campaignId: string, currency: string | null, insight: MetaCa
     reportDate: new Date(`${insight.date_start}T00:00:00.000Z`),
     currency: normalized.currency,
     spend: normalized.spend,
+    cpc: normalized.cpc,
+    cpm: normalized.cpm,
+    ctr: normalized.ctr,
     impressions: normalized.impressions === null ? null : BigInt(normalized.impressions),
     reach: normalized.reach === null ? null : BigInt(normalized.reach),
     frequency: normalized.frequency,
@@ -177,10 +262,12 @@ function metricData(campaignId: string, currency: string | null, insight: MetaCa
     reportedPurchases: normalized.reportedPurchases === null ? null : BigInt(normalized.reportedPurchases),
     reportedPurchaseValue: normalized.reportedPurchaseValue,
     reportedLeads: normalized.reportedLeads === null ? null : BigInt(normalized.reportedLeads),
+    reportedAppInstalls: normalized.reportedAppInstalls === null ? null : BigInt(normalized.reportedAppInstalls),
     providerReportedPurchaseRoas: normalized.providerReportedPurchaseRoas,
     clickDefinition: normalized.clickDefinition,
     actionCounts: normalized.actionCounts as Prisma.InputJsonValue,
     actionValues: normalized.actionValues as Prisma.InputJsonValue,
+    actionCosts: normalized.actionCosts as Prisma.InputJsonValue,
     attributionSetting: normalized.attributionSetting,
     metaRaw: insight.raw as Prisma.InputJsonValue,
     metricVersion: 'meta-insights-v2',

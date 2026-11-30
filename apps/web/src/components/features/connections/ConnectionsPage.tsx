@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ArrowRight, Megaphone, RefreshCw, Store, Unplug } from "lucide-react";
+import { ArrowRight, Beaker, Megaphone, RefreshCw, Store, Unplug } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -15,7 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useDisconnectConnectionMutation, useGetConnectionsQuery, useStartSyncMutation } from "@/services/connectionsApi";
 import { useGetMerchantProfileQuery } from "@/services/merchantApi";
 import type { StoreConnection } from "@/types/merchant.types";
-import { useDisconnectAdAccountMutation, useGetAdAccountsQuery, useSyncAdAccountMutation } from "@/services/adsApi";
+import { useDisconnectAdAccountMutation, useGenerateMetaTestAccountMutation, useGetAdAccountsQuery, useSyncAdAccountMutation } from "@/services/adsApi";
 import type { AdAccountConnection } from "@/types/ads.types";
 import { ConnectionApiError, ConnectionQueryError, ConnectionSkeleton, ConnectionStatusBadge, useConnectionDate } from "./ConnectionUi";
 
@@ -29,6 +29,7 @@ export function ConnectionsPage() {
   const profileLoading = profileQuery.isLoading;
   const isOwner = profile?.role === "OWNER";
   const adAccounts = useGetAdAccountsQuery();
+  const [generateTestAccount, generateState] = useGenerateMetaTestAccountMutation();
 
   return <div className="space-y-8">
     <PageHeader eyebrow={t("list.eyebrow")} title={t("list.title")} description={t("list.description")} action={isOwner && !profileLoading ? <Button className="min-h-11 rounded-lg" onClick={() => setDialogOpen(true)}><Store className="size-4" />{t("common.connectSalla")}</Button> : undefined} />
@@ -42,7 +43,9 @@ export function ConnectionsPage() {
       </Table></div> : <EmptyState title={t(profileLoading ? "list.checkingPermissions" : "list.noStores")} description={t(profileLoading ? "list.checkingDescription" : isOwner ? "list.noStoresOwner" : "list.noStoresMember")} action={isOwner && !profileLoading ? <Button className="rounded-lg" onClick={() => setDialogOpen(true)}><Store className="size-4" />{t("common.connectSalla")}</Button> : undefined} />}
     </section>
     <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-sm font-semibold">{t("list.metaTitle")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("list.metaDescription")}</p></div>{isOwner && !profileLoading && <Button variant="outline" className="min-h-11 rounded-lg" onClick={() => setMetaDialogOpen(true)}><Megaphone className="size-4" />{t("common.connectMeta")}</Button>}</div>
+      <div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-sm font-semibold">{t("list.metaTitle")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("list.metaDescription")}</p></div>{isOwner && !profileLoading && <div className="flex flex-wrap gap-2"><Button variant="outline" className="min-h-11 rounded-lg" disabled={generateState.isLoading} onClick={() => { void generateTestAccount().unwrap().catch(() => undefined); }}><Beaker className="size-4" />{t(generateState.isLoading ? "list.generatingTestAccount" : "list.generateTestAccount")}</Button><Button variant="outline" className="min-h-11 rounded-lg" onClick={() => setMetaDialogOpen(true)}><Megaphone className="size-4" />{t("common.connectMeta")}</Button></div>}</div>
+      {generateState.isError && <ConnectionApiError error={generateState.error} className="text-sm text-destructive" />}
+      {generateState.data && <p role="status" className="text-sm text-muted-foreground">{t("list.testAccountGenerated", { name: generateState.data.name })}</p>}
       {adAccounts.isLoading ? <ConnectionSkeleton rows={2} /> : adAccounts.isError ? <ConnectionQueryError title={t("list.metaError")} onRetry={() => void adAccounts.refetch()} /> : adAccounts.data?.length ? <div className="overflow-x-auto rounded-xl border bg-card"><Table className="min-w-[760px]">
         <TableHeader><TableRow className="bg-muted/40 hover:bg-muted/40"><TableHead className="ps-4 text-start">{t("list.account")}</TableHead><TableHead className="text-start">{t("list.currency")}</TableHead><TableHead className="text-start">{t("common.status")}</TableHead><TableHead className="text-start">{t("list.lastSync")}</TableHead><TableHead className="pe-4 text-end">{t("list.actions")}</TableHead></TableRow></TableHeader>
         <TableBody>{adAccounts.data.map((account) => <MetaAccountRow key={account.id} account={account} isOwner={isOwner && account.ownerUserId === profile?.user.id} />)}</TableBody>
@@ -63,11 +66,11 @@ function MetaAccountRow({ account, isOwner }: { account: AdAccountConnection; is
   return <TableRow>
     <TableCell className="min-w-56 ps-4"><div className="flex items-center gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/8 text-primary"><Megaphone className="size-4" /></span><div className="min-w-0"><p className="truncate font-medium"><bdi>{account.name}</bdi></p><p className="mt-0.5 truncate text-xs text-muted-foreground"><bdi dir="ltr">{account.externalAccountId}</bdi></p></div></div></TableCell>
     <TableCell><bdi dir="ltr">{account.currency ?? "—"}</bdi></TableCell>
-    <TableCell><ConnectionStatusBadge status={account.status} /></TableCell>
+     <TableCell><div className="flex flex-wrap items-center gap-2"><ConnectionStatusBadge status={account.status} />{account.isTestAccount && <Badge variant="secondary" className="rounded-full">{t("list.testAccount")}</Badge>}</div></TableCell>
     <TableCell className="whitespace-nowrap text-muted-foreground">{account.lastMetricsSyncAt ? <bdi>{formatDate(account.lastMetricsSyncAt)}</bdi> : t("list.notSynced")}</TableCell>
     <TableCell className="pe-4"><div className="flex justify-end gap-1.5">
       <Button asChild variant="outline" size="sm" className="min-h-11 rounded-lg"><Link href={`/ads?accountId=${account.id}`}>{t("list.campaigns")} <ArrowRight className="size-3.5 rtl:rotate-180" /></Link></Button>
-      {isOwner && account.status === "CONNECTED" && <Button size="sm" variant="outline" className="min-h-11 rounded-lg" disabled={syncState.isLoading} onClick={() => void runSync()}><RefreshCw className={`size-3.5 ${syncState.isLoading ? "motion-safe:animate-spin" : ""}`} />{t("common.sync")}</Button>}
+      {isOwner && account.status === "CONNECTED" && !account.isTestAccount && <Button size="sm" variant="outline" className="min-h-11 rounded-lg" disabled={syncState.isLoading} onClick={() => void runSync()}><RefreshCw className={`size-3.5 ${syncState.isLoading ? "motion-safe:animate-spin" : ""}`} />{t("common.sync")}</Button>}
       {isOwner && <Button variant="ghost" size="sm" className="min-h-11 text-destructive" disabled={disconnectState.isLoading} onClick={() => void runDisconnect()}>{t(disconnectState.isLoading ? "common.disconnecting" : "list.disconnect")}</Button>}
     </div>{(syncState.error || disconnectState.error) && <ConnectionApiError error={syncState.error ?? disconnectState.error} className="mt-1 whitespace-normal text-end text-xs text-destructive" />}</TableCell>
   </TableRow>;
