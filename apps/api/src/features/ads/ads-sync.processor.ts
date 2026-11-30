@@ -12,7 +12,14 @@ import { AdsSyncService } from './ads-sync.service.js';
 @Processor(ADS_SYNC_QUEUE)
 export class AdsSyncProcessor extends WorkerHost {
   private readonly logger = new Logger(AdsSyncProcessor.name);
-  constructor(private readonly repository: AdsRepository, private readonly provider: MetaProvider, private readonly config: ConfigService, private readonly sync: AdsSyncService) { super(); }
+  constructor(
+    private readonly repository: AdsRepository,
+    private readonly provider: MetaProvider,
+    private readonly config: ConfigService,
+    private readonly sync: AdsSyncService,
+  ) {
+    super();
+  }
 
   async process(job: Job<{ syncRunId?: string }>): Promise<void> {
     if (job.name === AdsJobName.DISPATCH) {
@@ -23,26 +30,79 @@ export class AdsSyncProcessor extends WorkerHost {
     const run = await this.repository.startSyncRun(job.data.syncRunId);
     if (!run) return;
     try {
-      const account = await this.repository.findAccountForSync(run.accountConnectionId);
-      if (!account || account.status !== 'CONNECTED' || account.authorization.status !== 'CONNECTED') { await this.repository.finishSyncRun(run.id, 'FAILED', 'ACCOUNT_INACTIVE'); return; }
-      if (account.authorization.tokenExpiresAt && account.authorization.tokenExpiresAt <= new Date()) {
-        await this.repository.markAuthorizationReauthRequired(account.id);
-        await this.repository.finishSyncRun(run.id, 'FAILED', 'META_TOKEN_EXPIRED');
+      const account = await this.repository.findAccountForSync(
+        run.accountConnectionId,
+      );
+      if (
+        !account ||
+        account.status !== 'CONNECTED' ||
+        account.authorization.status !== 'CONNECTED'
+      ) {
+        await this.repository.finishSyncRun(
+          run.id,
+          'FAILED',
+          'ACCOUNT_INACTIVE',
+        );
         return;
       }
-      const token = decryptAdToken(account.authorization.accessTokenEncrypted, adEncryptionKey(this.config.get<string>('META_TOKEN_ENCRYPTION_KEY')));
-      const campaigns = run.trigger === 'SCHEDULED' ? [] : await this.provider.listCampaigns(token, account.externalAccountId);
-      const insights = await this.provider.getAccountCampaignInsights(token, account.externalAccountId, formatDate(run.rangeFrom), formatDate(run.rangeTo));
-      await this.repository.upsertAccountCampaignInsights(account, campaigns, insights);
-      await this.repository.finishSyncRun(run.id, 'SUCCEEDED', undefined, { campaigns: new Set(insights.map((item) => item.campaign_id)).size, metrics: insights.length });
+      if (
+        account.authorization.tokenExpiresAt &&
+        account.authorization.tokenExpiresAt <= new Date()
+      ) {
+        await this.repository.markAuthorizationReauthRequired(account.id);
+        await this.repository.finishSyncRun(
+          run.id,
+          'FAILED',
+          'META_TOKEN_EXPIRED',
+        );
+        return;
+      }
+      const token = decryptAdToken(
+        account.authorization.accessTokenEncrypted,
+        adEncryptionKey(this.config.get<string>('META_TOKEN_ENCRYPTION_KEY')),
+      );
+      const campaigns =
+        run.trigger === 'SCHEDULED'
+          ? []
+          : await this.provider.listCampaigns(token, account.externalAccountId);
+      const insights = await this.provider.getAccountCampaignInsights(
+        token,
+        account.externalAccountId,
+        formatDate(run.rangeFrom),
+        formatDate(run.rangeTo),
+      );
+      await this.repository.upsertAccountCampaignInsights(
+        account,
+        campaigns,
+        insights,
+      );
+      await this.repository.finishSyncRun(run.id, 'SUCCEEDED', undefined, {
+        campaigns: new Set(insights.map((item) => item.campaign_id)).size,
+        metrics: insights.length,
+      });
       await this.repository.markAccountSynced(account.id, campaigns.length > 0);
     } catch (error) {
-      this.logger.error(`Meta sync failed for run ${run.id}`, error instanceof Error ? error.stack : undefined);
-      if (error instanceof MetaProviderError && error.code === 'META_TOKEN_INVALID') await this.repository.markAuthorizationReauthRequired(run.accountConnectionId);
-      await this.repository.finishSyncRun(run.id, 'FAILED', error instanceof MetaProviderError ? error.code : 'META_SYNC_FAILED');
+      this.logger.error(
+        `Meta sync failed for run ${run.id}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+      if (
+        error instanceof MetaProviderError &&
+        error.code === 'META_TOKEN_INVALID'
+      )
+        await this.repository.markAuthorizationReauthRequired(
+          run.accountConnectionId,
+        );
+      await this.repository.finishSyncRun(
+        run.id,
+        'FAILED',
+        error instanceof MetaProviderError ? error.code : 'META_SYNC_FAILED',
+      );
       throw error;
     }
   }
 }
 
-function formatDate(value: Date | null): string { return (value ?? new Date()).toISOString().slice(0, 10); }
+function formatDate(value: Date | null): string {
+  return (value ?? new Date()).toISOString().slice(0, 10);
+}

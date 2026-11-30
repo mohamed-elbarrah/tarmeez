@@ -60,15 +60,23 @@ export function normalizeMetaInsight(
     frequency: optionalDecimal(raw.frequency),
     clicks: optionalCount(raw.clicks),
     inlineLinkClicks: optionalCount(raw.inline_link_clicks),
-    outboundClicks: optionalCount(actionValue(raw.outbound_clicks, ['outbound_click'])),
+    outboundClicks: optionalCount(
+      actionValue(raw.outbound_clicks, ['outbound_click']),
+    ),
     reportedPurchases: firstAction(actions, PURCHASE_ACTION_TYPES),
     reportedPurchaseValue: firstAction(values, PURCHASE_ACTION_TYPES),
     reportedLeads: firstAction(actions, LEAD_ACTION_TYPES),
     reportedAppInstalls: firstAction(actions, APP_INSTALL_ACTION_TYPES),
     providerReportedPurchaseRoas: optionalDecimal(
-      actionValue(raw.purchase_roas, ['purchase']) ?? firstArrayValue(raw.purchase_roas),
+      actionValue(raw.purchase_roas, ['purchase']) ??
+        firstArrayValue(raw.purchase_roas),
     ),
-    clickDefinition: raw.outbound_clicks !== undefined ? 'META_ALL_CLICKS' : raw.inline_link_clicks !== undefined ? 'META_INLINE_LINK_CLICKS' : 'META_ALL_CLICKS',
+    clickDefinition:
+      raw.outbound_clicks !== undefined
+        ? 'META_ALL_CLICKS'
+        : raw.inline_link_clicks !== undefined
+          ? 'META_INLINE_LINK_CLICKS'
+          : 'META_ALL_CLICKS',
     actionCounts: actions,
     actionValues: values,
     actionCosts: costs,
@@ -88,7 +96,10 @@ function actionMap(value: unknown): Record<string, string> {
   return result;
 }
 
-function firstAction(actions: Record<string, string>, keys: string[]): string | null {
+function firstAction(
+  actions: Record<string, string>,
+  keys: string[],
+): string | null {
   for (const key of keys) if (actions[key] !== undefined) return actions[key];
   return null;
 }
@@ -96,7 +107,12 @@ function firstAction(actions: Record<string, string>, keys: string[]): string | 
 function actionValue(value: unknown, keys: string[]): unknown {
   if (!Array.isArray(value)) return undefined;
   for (const entry of value) {
-    if (isRecord(entry) && typeof entry.action_type === 'string' && keys.includes(entry.action_type)) return entry.value;
+    if (
+      isRecord(entry) &&
+      typeof entry.action_type === 'string' &&
+      keys.includes(entry.action_type)
+    )
+      return entry.value;
   }
   return undefined;
 }
@@ -118,7 +134,8 @@ function optionalDecimal(value: unknown): string | null {
 }
 
 function numericString(value: unknown): string | null {
-  if (typeof value === 'number') return Number.isFinite(value) && value >= 0 ? String(value) : null;
+  if (typeof value === 'number')
+    return Number.isFinite(value) && value >= 0 ? String(value) : null;
   if (typeof value !== 'string') return null;
   const normalized = value.trim();
   return /^\d+(\.\d+)?$/.test(normalized) ? normalized : null;

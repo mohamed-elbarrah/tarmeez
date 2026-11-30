@@ -3,7 +3,13 @@ import { AdsJobName, AdsSyncService } from './ads-sync.service.js';
 describe('AdsSyncService scheduled sync', () => {
   it('registers a repeatable dispatcher using the configured interval', async () => {
     const queue = { upsertJobScheduler: vi.fn().mockResolvedValue(undefined) };
-    const service = new AdsSyncService({} as never, queue as never, { get: vi.fn((key: string) => key === 'META_ENABLED' ? true : 60_000) } as never);
+    const service = new AdsSyncService(
+      {} as never,
+      queue as never,
+      {
+        get: vi.fn((key: string) => (key === 'META_ENABLED' ? true : 60_000)),
+      } as never,
+    );
 
     await service.onModuleInit();
 
@@ -21,10 +27,19 @@ describe('AdsSyncService scheduled sync', () => {
     ];
     const repository = {
       listConnectedAccountsForSync: vi.fn().mockResolvedValue(accounts),
-      getOrCreateScheduledSyncRun: vi.fn(async ({ accountId }: { accountId: string }) => ({ id: `run-${accountId}`, status: 'QUEUED' })),
+      getOrCreateScheduledSyncRun: vi.fn(
+        async ({ accountId }: { accountId: string }) => ({
+          id: `run-${accountId}`,
+          status: 'QUEUED',
+        }),
+      ),
     };
     const queue = { add: vi.fn().mockResolvedValue(undefined) };
-    const service = new AdsSyncService(repository as never, queue as never, { get: vi.fn(() => 60_000) } as never);
+    const service = new AdsSyncService(
+      repository as never,
+      queue as never,
+      { get: vi.fn(() => 60_000) } as never,
+    );
 
     await service.dispatchScheduledAccounts();
 
