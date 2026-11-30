@@ -3,12 +3,19 @@ import { validateEnvironment } from './config.module.js';
 
 describe('validateEnvironment Salla Custom Mode configuration', () => {
   it('defaults Meta sync to a 15-minute interval and accepts configured intervals', () => {
-    expect(validateEnvironment(baseEnvironment()).META_SYNC_INTERVAL_MS).toBe(900_000);
-    expect(validateEnvironment(baseEnvironment({ META_SYNC_INTERVAL_MS: 3_600_000 })).META_SYNC_INTERVAL_MS).toBe(3_600_000);
+    expect(validateEnvironment(baseEnvironment()).META_SYNC_INTERVAL_MS).toBe(
+      900_000,
+    );
+    expect(
+      validateEnvironment(baseEnvironment({ META_SYNC_INTERVAL_MS: 3_600_000 }))
+        .META_SYNC_INTERVAL_MS,
+    ).toBe(3_600_000);
   });
 
   it('rejects Meta sync intervals shorter than one minute', () => {
-    expect(() => validateEnvironment(baseEnvironment({ META_SYNC_INTERVAL_MS: 30_000 }))).toThrow();
+    expect(() =>
+      validateEnvironment(baseEnvironment({ META_SYNC_INTERVAL_MS: 30_000 })),
+    ).toThrow();
   });
 
   it('defaults Salla connections to disabled outside production', () => {
@@ -45,8 +52,7 @@ describe('validateEnvironment Salla Custom Mode configuration', () => {
         SALLA_ENABLED: true,
         SALLA_CLIENT_ID: 'client-id',
         SALLA_CLIENT_SECRET: 'client-secret',
-        SALLA_REDIRECT_URI:
-          'http://localhost:4000/connections/salla/callback',
+        SALLA_REDIRECT_URI: 'http://localhost:4000/connections/salla/callback',
         SALLA_TOKEN_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
         SALLA_WEBHOOK_SECRET: 'webhook-secret',
       }),
@@ -73,7 +79,9 @@ describe('validateEnvironment Salla Custom Mode configuration', () => {
           SALLA_WEBHOOK_SECRET: 'webhook-secret',
         }),
       ),
-    ).toThrow('SALLA_REDIRECT_URI must use HTTPS when Salla is enabled in production.');
+    ).toThrow(
+      'SALLA_REDIRECT_URI must use HTTPS when Salla is enabled in production.',
+    );
   });
 
   it('requires the encryption key to decode to exactly 32 bytes', () => {
@@ -89,7 +97,9 @@ describe('validateEnvironment Salla Custom Mode configuration', () => {
           SALLA_WEBHOOK_SECRET: 'webhook-secret',
         }),
       ),
-    ).toThrow('SALLA_TOKEN_ENCRYPTION_KEY must be a base64-encoded 32-byte key.');
+    ).toThrow(
+      'SALLA_TOKEN_ENCRYPTION_KEY must be a base64-encoded 32-byte key.',
+    );
   });
 });
 
