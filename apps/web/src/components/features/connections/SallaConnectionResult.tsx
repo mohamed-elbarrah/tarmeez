@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { AlertCircle, CheckCircle2, Clock3, Store, XCircle } from "lucide-react";
 import { connectionsApi, useGetSallaIntentStatusQuery } from "@/services/connectionsApi";
 import { useAppDispatch } from "@/store/hooks";
 import { Button } from "@/components/ui/button";
-import { QueryError, QuerySkeleton } from "@/components/common/QueryState";
+import { ConnectionQueryError, ConnectionSkeleton } from "./ConnectionUi";
 import { safeUuidRouteSegment } from "@/lib/safe-route-segment";
 import { publishSallaConnectionTerminal } from "@/lib/salla-connection-events";
 import type { SallaIntentStatus } from "@/types/merchant.types";
@@ -15,6 +17,7 @@ const MAX_POLLING_MS = 30_000;
 const MAX_RECHECKS = 3;
 
 export function SallaConnectionResult() {
+  const t = useTranslations("Connections");
   const router = useRouter();
   const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
@@ -88,32 +91,36 @@ export function SallaConnectionResult() {
     void refetchIntent();
   }
 
-  if (callbackStatus === "CANCELLED") return <ResultState icon={<XCircle />} title="Salla connection cancelled" description="This connection request was cancelled. Start a new request from the connections page." action={goBack} actionLabel="Back to connections" />;
-  if (callbackStatus === "EXPIRED") return <ResultState icon={<Clock3 />} title="This connection request expired" description="The Salla authorization request is no longer active. Start a new connection from the connections page." action={goBack} actionLabel="Back to connections" />;
-  if (callbackStatus === "FAILED") return <ResultState icon={<AlertCircle />} title="Salla connection failed" description={callbackFailureDescription(callbackReason)} action={goBack} actionLabel="Back to connections" />;
-  if (!intentId) return <ResultState icon={<AlertCircle />} title="Connection details are missing" description="This Salla callback has an invalid connection request ID." action={goBack} actionLabel="Back to connections" />;
-  if (intentQuery.isLoading || (!intent && !intentQuery.isError)) return <main className="mx-auto max-w-xl px-6 py-16"><QuerySkeleton rows={2} /><p className="mt-3 text-center text-xs text-muted-foreground">{callbackStatus === "FAILED" ? "Verifying the failed callback with Salla…" : "Verifying the Salla callback…"}</p></main>;
-  if (intentQuery.isError) return <main className="mx-auto max-w-xl px-6 py-16"><QueryError title="Couldn’t verify the Salla connection" onRetry={() => void intentQuery.refetch()} /><Button variant="ghost" className="mt-4" onClick={goBack}>Back to connections</Button></main>;
-  if (intent?.status === "COMPLETED") return <ResultState icon={<CheckCircle2 />} title="Salla is connected" description={callbackReason === "sync_failed" ? "Your store is connected, but the initial import needs attention. Open connections to retry the sync." : "Your store is connected. Tarmeez will begin importing its data shortly."} action={goBack} actionLabel="Back to connections" success />;
-  if (expired) return <ResultState icon={<Clock3 />} title="This connection request expired" description="The Salla authorization request is no longer active. Start a new connection from the connections page." action={goBack} actionLabel="Back to connections" />;
-  if (intent?.status === "FAILED") return <ResultState icon={<AlertCircle />} title="Salla connection failed" description="Salla could not authorize this connection. Start again from the connections page." action={goBack} actionLabel="Back to connections" />;
-  if (intent?.status === "CANCELLED") return <ResultState icon={<XCircle />} title="Salla connection cancelled" description="This connection request was cancelled. Start a new request from the connections page." action={goBack} actionLabel="Back to connections" />;
-  if (confirmationTimedOut) return <ResultState icon={<Clock3 />} title="Still confirming your Salla connection" description="Salla has not finished confirming this request yet. Check again or return to connections; we will not mark it as failed without confirmation." action={retryConfirmation} actionLabel={recheckCount < MAX_RECHECKS ? "Check again" : "Retry limit reached"} secondaryAction={goBack} secondaryActionLabel="Back to connections" />;
-  return <ResultState icon={<Store />} title="Finishing your Salla connection" description="We’re confirming the authorization with Salla. This page will update automatically." />;
+  const back = { onClick: goBack, label: t("common.back") };
+  const retryLimitReached = recheckCount >= MAX_RECHECKS;
+  if (callbackStatus === "CANCELLED") return <ResultState icon={<XCircle />} title={t("sallaResult.cancelled.title")} description={t("sallaResult.cancelled.description")} action={back} />;
+  if (callbackStatus === "EXPIRED") return <ResultState icon={<Clock3 />} title={t("sallaResult.expired.title")} description={t("sallaResult.expired.description")} action={back} />;
+  if (callbackStatus === "FAILED") return <ResultState icon={<AlertCircle />} title={t("sallaResult.failed.title")} description={t(callbackFailureKey(callbackReason))} action={back} />;
+  if (!intentId) return <ResultState icon={<AlertCircle />} title={t("sallaResult.missing.title")} description={t("sallaResult.missing.description")} action={back} />;
+  if (intentQuery.isError) return <main className="mx-auto max-w-xl px-6 py-16"><ConnectionQueryError title={t("sallaResult.verifyError")} onRetry={() => void refetchIntent()} /><Button variant="ghost" className="mt-4" onClick={goBack}>{back.label}</Button></main>;
+  if (intentQuery.isLoading || !intent) return <main className="mx-auto max-w-xl px-6 py-16"><ConnectionSkeleton rows={2} /><p className="mt-3 text-center text-xs text-muted-foreground">{t("sallaResult.verifying")}</p></main>;
+  if (intent.status === "COMPLETED") return <ResultState icon={<CheckCircle2 />} title={t("sallaDialog.states.completed.title")} description={t(callbackReason === "sync_failed" ? "sallaResult.syncFailed" : "sallaDialog.states.completed.description")} action={back} success />;
+  if (intent.status === "FAILED") return <ResultState icon={<AlertCircle />} title={t("sallaResult.failed.title")} description={t("sallaResult.failed.description")} action={back} />;
+  if (intent.status === "CANCELLED") return <ResultState icon={<XCircle />} title={t("sallaResult.cancelled.title")} description={t("sallaResult.cancelled.description")} action={back} />;
+  if (expired) return <ResultState icon={<Clock3 />} title={t("sallaResult.expired.title")} description={t("sallaResult.expired.description")} action={back} />;
+  if (confirmationTimedOut) return <ResultState icon={<Clock3 />} title={t("sallaResult.timedOut.title")} description={t("sallaResult.timedOut.description")} action={{ onClick: retryConfirmation, label: t(retryLimitReached ? "sallaResult.retryLimit" : "common.checkAgain"), disabled: retryLimitReached }} secondaryAction={back} />;
+  return <ResultState icon={<Store />} title={t("sallaResult.waiting.title")} description={t("sallaResult.waiting.description")} />;
 }
 
-function callbackFailureDescription(reason: string | null) {
-  if (reason === "workspace_owner_required") return "This connection request no longer belongs to an active workspace owner. Start again from the connections page.";
-  if (reason === "state_invalid") return "This connection request is no longer valid. Start again from the connections page.";
-  if (reason === "ownership_conflict") return "This Salla store is already connected to another workspace. Start again with a different store.";
-  if (reason === "not_configured") return "Salla is temporarily unavailable. Try again later or contact your administrator.";
-  return "Salla could not authorize this connection. Start again from the connections page.";
+function callbackFailureKey(reason: string | null) {
+  if (reason === "workspace_owner_required") return "sallaResult.failureReasons.workspaceOwner";
+  if (reason === "state_invalid") return "sallaResult.failureReasons.invalidState";
+  if (reason === "ownership_conflict") return "sallaResult.failureReasons.ownershipConflict";
+  if (reason === "not_configured") return "sallaResult.failureReasons.notConfigured";
+  return "sallaResult.failed.description";
 }
 
 function isTerminalStatus(status: string | undefined): status is Extract<SallaIntentStatus, "COMPLETED" | "FAILED" | "EXPIRED" | "CANCELLED"> {
   return status === "COMPLETED" || status === "FAILED" || status === "EXPIRED" || status === "CANCELLED";
 }
 
-function ResultState({ icon, title, description, action, actionLabel, secondaryAction, secondaryActionLabel, success = false }: { icon: React.ReactNode; title: string; description: string; action?: () => void; actionLabel?: string; secondaryAction?: () => void; secondaryActionLabel?: string; success?: boolean }) {
-  return <main className="mx-auto flex min-h-[50vh] max-w-xl items-center justify-center px-6"><section className="w-full rounded-2xl border bg-card p-8 text-center shadow-sm"><span className={`mx-auto grid size-12 place-items-center rounded-full ${success ? "bg-emerald-500/10 text-emerald-600" : "bg-primary/10 text-primary"}`}>{icon}</span><h1 className="mt-5 text-lg font-semibold">{title}</h1><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">{description}</p><div className="mt-6 flex flex-wrap justify-center gap-2">{action && actionLabel && <Button className="min-h-11 rounded-lg" onClick={action} disabled={actionLabel === "Retry limit reached"}>{actionLabel}</Button>}{secondaryAction && secondaryActionLabel && <Button variant="ghost" className="min-h-11 rounded-lg" onClick={secondaryAction}>{secondaryActionLabel}</Button>}</div></section></main>;
+interface ResultAction { label: string; onClick: () => void; disabled?: boolean }
+
+function ResultState({ icon, title, description, action, secondaryAction, success = false }: { icon: React.ReactNode; title: string; description: string; action?: ResultAction; secondaryAction?: ResultAction; success?: boolean }) {
+  return <main className="mx-auto flex min-h-[50vh] max-w-xl items-center justify-center px-6"><section className="w-full rounded-2xl border bg-card p-8 text-center shadow-sm"><span className={`mx-auto grid size-12 place-items-center rounded-full ${success ? "bg-emerald-500/10 text-emerald-600" : "bg-primary/10 text-primary"}`}>{icon}</span><h1 className="mt-5 text-lg font-semibold">{title}</h1><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">{description}</p><div className="mt-6 flex flex-wrap justify-center gap-2">{action && <Button className="min-h-11 rounded-lg" onClick={action.onClick} disabled={action.disabled}>{action.label}</Button>}{secondaryAction && <Button variant="ghost" className="min-h-11 rounded-lg" onClick={secondaryAction.onClick}>{secondaryAction.label}</Button>}</div></section></main>;
 }

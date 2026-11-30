@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
 interface PageHeaderProps {
-  title: string;
-  description?: string;
+  title: ReactNode;
+  description?: ReactNode;
   action?: ReactNode;
-  eyebrow?: string;
+  eyebrow?: ReactNode;
 }
 
 export function PageHeader({ title, description, action, eyebrow }: PageHeaderProps) {

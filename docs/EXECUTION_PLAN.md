@@ -423,14 +423,24 @@ ads:sync
 ### Step 3.4 — Analytics Endpoints (Ads)
 ```
 GET /analytics/ads
-    ?from=&to=&platform=     # spend, clicks, impressions, ROAS by campaign
+    ?from=&to=&platform=&accountId=&goal=
+                              # spend, impressions, comparable clicks, conversions by campaign
 ```
 
-**ROAS calculation (basic):**
+**Analytics contract (backend slice, November 2026):**
+- Date bounds are inclusive, limited to 90 days, with an equal-length previous period.
+- Workspace reporting currency defaults to USD and can be changed by the workspace owner through merchant settings.
+- Native spend and provider-reported purchase value convert before aggregation; each money result retains native currency/value and FX provenance.
+- `ALL` headline totals use live sources only. Unintegrated Google, TikTok, and Snapchat records are deterministic mock data and remain separated/labeled as `MOCK` in platform/account/campaign breakdowns.
+- Meta provider purchase ROAS and the ratio of Meta-reported purchase value to spend are separate fields; neither is described as Tarmeez-order attribution.
+- FX rates are test fixtures only and must be replaced with a validated live/historic rate source before production currency reporting.
+- Audience breakdowns, tracked sessions/source reports, and Tarmeez order revenue/ROAS are not included in this endpoint slice.
+
+**Future Tarmeez revenue comparison (not per-ad attribution):**
 ```
 ROAS = revenue (from our DB) / spend (from Meta) for same date range
 ```
-No attribution yet — just side-by-side numbers.
+No attribution; add only after order-status, refund, reporting-date, and cross-currency revenue semantics are defined and verified.
 
 ---
 

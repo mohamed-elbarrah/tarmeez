@@ -30,6 +30,7 @@ export class MerchantsRepository {
           select: {
             id: true,
             name: true,
+            reportingCurrency: true,
             status: true,
             createdAt: true,
             updatedAt: true,
@@ -43,6 +44,15 @@ export class MerchantsRepository {
     const result = await this.prisma.merchant.updateMany({
       where: { ownerUserId: userId, status: MerchantStatus.ACTIVE },
       data: { name },
+    });
+    if (result.count !== 1) return null;
+    return this.findMyMerchant(userId);
+  }
+
+  async updateReportingCurrency(userId: string, reportingCurrency: string) {
+    const result = await this.prisma.merchant.updateMany({
+      where: { ownerUserId: userId, status: MerchantStatus.ACTIVE },
+      data: { reportingCurrency },
     });
     if (result.count !== 1) return null;
     return this.findMyMerchant(userId);

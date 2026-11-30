@@ -1,0 +1,25 @@
+{
+  "metadata": {
+    "overview": "Overview | Tarmeez",
+    "orders": "Orders | Tarmeez",
+    "products": "Products | Tarmeez",
+    "customers": "Customers | Tarmeez",
+    "team": "Team | Tarmeez",
+    "settings": "Settings | Tarmeez",
+    "connections": "Connections | Tarmeez",
+    "connectionDetail": "Store connection | Tarmeez",
+    "metaConnection": "Meta Ads Connection — Tarmeez",
+    "metaResult": "Connect Meta Ads — Tarmeez",
+    "sallaResult": "Salla connection | Tarmeez",
+    "notFound": "Page not found | Tarmeez"
+  },
+  "loading": {
+    "metaResult": "Checking your Meta Ads connection…",
+    "sallaResult": "Checking your Salla connection…"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you’re looking for may have moved or no longer exists.",
+    "backHome": "Back to home"
+  }
+}

@@ -19,6 +19,7 @@ import { RolesGuard } from '../../common/guards/roles.guard.js';
 import type { AuthUser } from '../../common/types/auth-user.types.js';
 import { CreateTeamInvitationDto } from './dto/create-team-invitation.dto.js';
 import { UpdateMerchantDto } from './dto/update-merchant.dto.js';
+import { UpdateMerchantSettingsDto } from './dto/update-merchant-settings.dto.js';
 import { MerchantsService } from './merchants.service.js';
 
 @Controller('merchants')
@@ -85,5 +86,13 @@ export class MerchantsController {
     @Body() input: UpdateMerchantDto,
   ) {
     return this.merchantsService.updateMyMerchantName(user.id, input.name);
+  }
+
+  @Patch('me/settings')
+  updateMySettings(
+    @CurrentUser() user: AuthUser,
+    @Body() input: UpdateMerchantSettingsDto,
+  ) {
+    return this.merchantsService.updateReportingCurrency(user.id, input.reportingCurrency);
   }
 }

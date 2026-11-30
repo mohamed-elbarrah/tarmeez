@@ -519,3 +519,11 @@ Before opening any Pull Request, verify:
 ---
 
 *Last updated: November 2026 — Review this document whenever a major stack change is made*
+
+## 12. English and Arabic localization
+
+- Pages live under `apps/web/src/app/[locale]/`. English uses existing URLs such as `/ads`; Arabic uses `/ar/ads`. Use the navigation helpers in `@/i18n/navigation` for internal links and redirects. Preserve query parameters on language switches and external return routes.
+- Add UI copy and accessible labels to both typed next-intl catalogs in `apps/web/src/i18n/messages/`. Translate stable API message keys in the frontend; leave user-entered names and provider data intact.
+- The locale layout sets the document language and direction. Use logical CSS properties for layout, mirror directional controls where appropriate, and isolate mixed-direction values such as emails and IDs.
+- Use `numericLocale` (`en-US`) for displayed numeric values in both languages, including chart formatters. If date text is translated, use `dateLocale(locale)` for Western digits and the Gregorian calendar; keep the reporting time zone independent of the UI language.
+- English and Arabic catalogs cover landing, auth, shared navigation, Overview, Connections, Products, Orders, Customers, Team, Settings, and the localized not-found page. Ads feature copy is a separate rollout. Run the catalog parity test when adding messages. For local route tests use `localhost` or the default Next.js binding: explicitly binding `next start` to `127.0.0.1` can loop on default-locale rewrites in Next.js 16.4.6.

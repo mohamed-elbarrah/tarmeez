@@ -1,0 +1,26 @@
+{
+  "query": { "loading": "Loading", "error": "We couldn’t load this information", "hint": "Check your connection and try again.", "retry": "Retry" },
+  "status": { "CONNECTED": "Connected", "REAUTH_REQUIRED": "Action needed", "DISCONNECTED": "Disconnected", "QUEUED": "Queued", "RUNNING": "In progress", "SUCCEEDED": "Completed", "PARTIAL": "Partial", "FAILED": "Failed", "UNKNOWN": "Unknown", "ACTIVE": "Active", "PAUSED": "Paused", "ARCHIVED": "Archived", "DELETED": "Deleted", "IN_PROCESS": "In review", "WITH_ISSUES": "With issues" },
+  "errors": {
+    "session": "Your session expired. Please sign in again.",
+    "forbidden": "You don’t have permission to perform this action.",
+    "owner": "Only a workspace owner can perform this action.",
+    "assigned": "This account already belongs to a workspace.",
+    "invited": "An invitation is already pending for this email.",
+    "removeOwner": "The workspace owner cannot be removed.",
+    "suspended": "This workspace is suspended.",
+    "notFound": "This record is no longer available.",
+    "conflict": "The record has changed. Check its status and try again.",
+    "invalid": "Check the information you entered and try again.",
+    "rateLimited": "Too many requests. Wait a moment and try again.",
+    "network": "Couldn’t connect. Check your connection and try again.",
+    "timeout": "The request took too long. Please try again.",
+    "unavailable": "The service is temporarily unavailable. Please try again shortly.",
+    "fallback": "We couldn’t complete that request. Please try again.",
+    "adConfiguration": "Meta Ads is not configured for this workspace.",
+    "adSelection": "The selected ad account is invalid. Choose an available account and try again.",
+    "adCampaignChanged": "The campaign changed before the update was applied. Refresh and try again.",
+    "adIntent": "The ad connection request is no longer available. Start a new connection.",
+    "adNotFound": "This ad account, campaign, or action is no longer available."
+  }
+}

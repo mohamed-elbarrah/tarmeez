@@ -1,0 +1,31 @@
+{
+  "DashboardShell": {
+    "loading": "Loading your workspace",
+    "workspace": "Workspace",
+    "brandHome": "Tarmeez home",
+    "sidebar": "Workspace sidebar",
+    "sidebarDescription": "Navigate your workspace and access your account.",
+    "mainNavigation": "Main navigation",
+    "openNavigation": "Open navigation",
+    "closeNavigation": "Close navigation",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "navigation": {
+      "overview": "Overview",
+      "connections": "Connections",
+      "ads": "Ads",
+      "products": "Products",
+      "orders": "Orders",
+      "customers": "Customers",
+      "team": "Team",
+      "settings": "Settings"
+    },
+    "user": {
+      "merchant": "Merchant",
+      "signingOut": "Signing out",
+      "profileMenu": "Profile menu for {name}",
+      "account": "Account",
+      "logOut": "Log out"
+    }
+  }
+}

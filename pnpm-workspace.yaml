@@ -2,6 +2,8 @@ packages:
   - apps/*
   - packages/*
 allowBuilds:
+  '@parcel/watcher': false
   '@prisma/engines': true
+  '@swc/core': false
   msgpackr-extract: false
   prisma: true

@@ -1,0 +1,62 @@
+{
+  "AdsCampaigns": {
+    "metadata": { "overview": "نظرة عامة على التسويق — ترميز", "campaign": "الحملة — ترميز" },
+    "connected": {
+      "back": "← نظرة عامة على التسويق",
+      "eyebrow": "حساب Meta متصل",
+      "title": "الحملات المتصلة",
+      "description": "حالة الحملات المباشرة وأحدث الأرقام اليومية المتاحة.",
+      "queueing": "جارٍ الإضافة إلى قائمة الانتظار…",
+      "refresh": "تحديث الحساب",
+      "queued": "تمت إضافة التحديث إلى قائمة الانتظار.",
+      "loadingAccounts": "تعذّر تحميل الحسابات الإعلانية",
+      "loadingCampaigns": "تعذّر تحميل الحملات",
+      "notConnectedTitle": "هذا الحساب غير متصل",
+      "notConnectedDescription": "تحقّق من حالة الحساب في الاتصالات.",
+      "openConnections": "فتح الاتصالات",
+      "emptyTitle": "لا توجد حملات في هذه الصفحة",
+      "firstImport": "قد لا يزال الاستيراد الأول من Meta جاريًا.",
+      "previousPageHint": "ارجع إلى الصفحة السابقة.",
+      "pages": "صفحات الحملات",
+      "previous": "السابق",
+      "page": "الصفحة {page}",
+      "next": "التالي",
+      "columns": { "campaign": "الحملة", "status": "الحالة", "date": "تاريخ التقرير", "spend": "الإنفاق", "impressions": "مرات الظهور", "clicks": "النقرات" }
+    },
+    "detail": {
+      "loading": "جارٍ تحميل الحملة",
+      "loadError": "تعذّر تحميل هذه الحملة",
+      "backToAds": "العودة إلى الإعلانات",
+      "backToCampaigns": "العودة إلى الحملات",
+      "metaAds": "إعلانات Meta",
+      "objectiveUnavailable": "الهدف غير متاح",
+      "configuredStatus": "الحالة المحددة",
+      "effectiveDelivery": "حالة العرض الفعلية",
+      "account": "الحساب",
+      "unknown": "غير معروف",
+      "controls": "عناصر التحكم بالحملة",
+      "controlsDescription": "يُرسل تغيير الحالة المحددة إلى Meta ويتم التحقق منه قبل تأكيد النجاح. قد تتأثر حالة العرض الفعلية بمراجعة Meta أو الميزانية أو مشكلات الحساب.",
+      "pause": "إيقاف الحملة مؤقتًا",
+      "resume": "استئناف الحملة",
+      "ownerOnly": "يمكن للمالك الذي ربط هذا الحساب فقط تغيير حالة الحملة.",
+      "dailyTitle": "أداء Meta اليومي",
+      "dailyDescription": "أحدث بيانات التقرير الواردة من Meta، وقد تُراجع Meta هذه القيم لاحقًا.",
+      "currencyUnavailable": "العملة غير متاحة",
+      "metricColumns": { "date": "التاريخ", "spend": "الإنفاق", "impressions": "مرات الظهور", "clicks": "النقرات", "purchases": "عمليات الشراء" },
+      "noMetrics": "لم تُستورد أي مقاييس يومية بعد.",
+      "confirmPauseTitle": "هل تريد إيقاف هذه الحملة مؤقتًا؟",
+      "confirmResumeTitle": "هل تريد استئناف هذه الحملة؟",
+      "confirmPauseDescription": "ستوقف Meta عرض هذه الحملة وحملاتها الفرعية النشطة.",
+      "confirmResumeDescription": "قد تستأنف Meta العرض والإنفاق بعد تفعيل هذه الحملة.",
+      "verifyDescription": "سيتحقق ترميز من الحالة النهائية قبل عرض النجاح.",
+      "cancel": "إلغاء",
+      "sending": "جارٍ الإرسال…",
+      "progress": {
+        "confirmed": "أكدت Meta حالة الحملة.",
+        "notConfirmed": "لم تؤكد Meta الحالة المطلوبة. حدّث الصفحة وحاول مرة أخرى.",
+        "rejected": "رفضت Meta تغيير الحالة.",
+        "waiting": "بانتظار تأكيد Meta للتغيير…"
+      }
+    }
+  }
+}
