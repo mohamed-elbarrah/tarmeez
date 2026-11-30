@@ -8,7 +8,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("campaign") };
 }
 
-export default async function CampaignRoutePage({ params }: { params: Promise<{ campaignId: string }> }) {
+export default async function CampaignRoutePage({
+  params,
+}: {
+  params: Promise<{ campaignId: string }>;
+}) {
   const { campaignId } = await params;
   return <CampaignDetailPage campaignId={campaignId} />;
 }
