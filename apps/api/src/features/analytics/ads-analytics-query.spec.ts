@@ -4,16 +4,26 @@ import { AdsAnalyticsQueryDto } from './dto/ads-analytics-query.dto.js';
 
 describe('AdsAnalyticsQueryDto', () => {
   it('accepts a valid inclusive period and defaults platform and goal to ALL', async () => {
-    const query = plainToInstance(AdsAnalyticsQueryDto, { from: '2026-11-23', to: '2026-11-29' });
+    const query = plainToInstance(AdsAnalyticsQueryDto, {
+      from: '2026-11-23',
+      to: '2026-11-29',
+    });
     expect(await validate(query)).toHaveLength(0);
     expect(query.platform).toBe('ALL');
     expect(query.goal).toBe('ALL');
   });
 
-  it.each(['ENGAGEMENT', 'APP_PROMOTION'])('accepts the %s Meta goal filter', async (goal) => {
-    const query = plainToInstance(AdsAnalyticsQueryDto, { from: '2026-11-23', to: '2026-11-29', goal });
-    expect(await validate(query)).toHaveLength(0);
-  });
+  it.each(['ENGAGEMENT', 'APP_PROMOTION'])(
+    'accepts the %s Meta goal filter',
+    async (goal) => {
+      const query = plainToInstance(AdsAnalyticsQueryDto, {
+        from: '2026-11-23',
+        to: '2026-11-29',
+        goal,
+      });
+      expect(await validate(query)).toHaveLength(0);
+    },
+  );
 
   it.each([
     { from: 'bad', to: '2026-11-29' },
