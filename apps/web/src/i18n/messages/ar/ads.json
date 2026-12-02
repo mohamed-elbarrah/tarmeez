@@ -2,9 +2,8 @@
   "Ads": {
     "overview": {
       "eyebrow": "الإعلانات",
-      "demo": "بيانات تجريبية",
       "title": "نظرة عامة على التسويق",
-      "description": "قارن عرض الإعلانات والإنفاق والنتائج المبلّغ عنها عبر المنصات والحملات.",
+      "description": "راجع عرض الحملات والنتائج المبلّغ عنها من بيانات حساباتك الإعلانية المتصلة.",
       "filters": "عوامل تصفية التقرير",
       "period": "الفترة",
       "last7": "آخر 7 أيام",
@@ -21,8 +20,15 @@
       "campaignOne": "حملة واحدة",
       "campaignMany": "{count} حملات",
       "emptyTitle": "لا توجد حملات تطابق هذا الاختيار",
-      "emptyDescription": "اختر هدفًا أو حسابًا أو منصة أخرى لعرض تقاريرها التجريبية.",
-      "demoNote": "تستخدم تواريخ التقارير التجريبية المنطقة الزمنية {timeZone}. الأرقام بيانات إعلانية اصطناعية."
+      "emptyDescription": "اربط حسابًا إعلانيًا أو زامنه، أو اختر فترة أو عوامل تصفية أخرى.",
+      "openConnections": "فتح الاتصالات",
+      "loadError": "تعذر تحميل تحليلات التسويق",
+      "refreshError": "تعذر تحديث التقرير. ما زالت آخر النتائج المتاحة معروضة.",
+      "updating": "جارٍ تحديث التقرير…",
+      "partialCoverage": "بعض البيانات المطلوبة غير مكتملة.",
+      "dataThrough": "البيانات حتى {date}",
+      "latestSync": "آخر مزامنة {date}",
+      "missingFx": "لا يتوفر سعر تحويل للعملات {currencies}"
     },
     "summary": {
       "label": "ملخص التسويق",
@@ -31,17 +37,20 @@
       "platforms": "المنصات",
       "campaigns": "الحملات",
       "ctr": "معدل النقر المبلّغ عنه",
+      "clicks": "النقرات المبلّغ عنها",
       "selectedPeriod": "الفترة المحددة",
       "noComparableTotal": "لا يوجد إجمالي قابل للمقارنة",
       "reportedEvents": "الأحداث المبلّغ عنها",
       "inSelection": "ضمن هذا الاختيار",
-      "accountLevelCtr": "تقرير المنصة على مستوى الحساب"
+      "accountLevelCtr": "معدل النقر المحسوب من بيانات الواجهة البرمجية",
+      "apiDerived": "محسوب من النقرات ومرات الظهور المبلّغ عنها"
     },
     "platformTable": {
       "title": "أداء المنصات",
       "description": "قارن الميزانية ومرات الظهور في الفترة المحددة.",
       "aria": "جدول أداء المنصات",
       "platform": "المنصة",
+      "source": "مصدر البيانات",
       "campaigns": "الحملات",
       "spend": "الإنفاق",
       "impressions": "مرات الظهور",
@@ -61,14 +70,18 @@
       "sort": "ترتيب الحملات",
       "highestSpend": "الأعلى إنفاقًا",
       "campaignName": "اسم الحملة",
-      "changeNote": "التغير مقارنة بالفترة {from}–{to}. تعني الشرطة أن البيانات غير متاحة. عمليات الشراء من تقارير Meta."
+      "changeNote": "التغير مقارنة بالفترة {from}–{to}. تعني الشرطة أن الواجهة البرمجية لم تعرض قيمة قابلة للمقارنة."
     },
-    "clickBasis": { "clicks": "النقرات", "outboundClicks": "النقرات الصادرة", "destinationClicks": "نقرات الوجهة", "swipes": "مرات التمرير" },
-    "goals": { "Sales": "المبيعات", "Leads": "العملاء المحتملون", "Traffic": "الزيارات", "Awareness": "الوعي" },
+    "clickBasis": { "clicks": "النقرات", "outboundClicks": "النقرات الصادرة", "inlineLinkClicks": "نقرات الروابط المضمنة", "destinationClicks": "نقرات الوجهة", "swipes": "مرات التمرير" },
+    "platforms": { "META": "Meta", "GOOGLE": "Google", "TIKTOK": "TikTok", "SNAPCHAT": "Snapchat" },
+    "dataSource": { "LIVE": "مباشر", "MOCK": "تجريبي من الواجهة", "MIXED": "مختلط", "NONE": "غير متاح" },
+    "goals": { "SALES": "المبيعات", "LEADS": "العملاء المحتملون", "TRAFFIC": "الزيارات", "AWARENESS": "الوعي", "ENGAGEMENT": "التفاعل", "APP_PROMOTION": "الترويج للتطبيق", "UNKNOWN": "أخرى" },
     "progress": {
       "eyebrow": "التقدم",
       "title": "الإنفاق الإعلاني بمرور الوقت",
-      "description": "الإنفاق اليومي حسب المنصة · {currency}",
+      "description": "الإنفاق اليومي · {currency}",
+      "headlineSpend": "الإنفاق المبلّغ عنه",
+      "chartSource": "الإجمالي اليومي · {source}",
       "platformSpendTotals": "إجمالي الإنفاق حسب المنصة",
       "incomplete": "يُعرض الرسم للمنصات التي تتوفر لها بيانات إنفاق مكتملة فقط.",
       "dailyFigures": "عرض الأرقام اليومية",
@@ -84,10 +97,14 @@
       "spend": "الإنفاق المستخدم في ROAS",
       "adRevenue": "إيرادات الإعلانات",
       "roasSpend": "إنفاق ROAS",
+      "providerRoas": "ROAS حسب تقرير المنصة",
+      "reportedValueRoas": "قيمة الشراء ÷ الإنفاق",
+      "roasRevenueDetail": "قيمة الشراء المبلّغ عنها: {revenue} · الإنفاق: {spend}",
       "coveragePartial": "يستخدم هذا المؤشر إنفاقًا قدره <amount>{spend}</amount> من أصل <totalAmount>{total}</totalAmount> أُنفق على {platform} في الفترة المحددة (<percentage>{percent}</percentage>).",
       "coveragePartialUnknown": "يستخدم هذا المؤشر إنفاقًا قدره <amount>{spend}</amount> مع بيانات إيرادات مطابقة. إجمالي الإنفاق المقارن غير متاح.",
       "coverageComplete": "يشمل هذا المؤشر كامل الإنفاق الإعلاني على {platform} في الفترة المحددة.",
       "unavailable": "غير مبلّغ عنه",
+      "noPlatformData": "لم تُبلّغ أي منصة عن إجماليات لهذا الاختيار.",
       "scale": "مقياس الرسم: من 0 إلى {max}×. قد تختلف قواعد الإسناد بين المنصات.",
       "details": "عرض تفاصيل المنصات"
     },
@@ -99,6 +116,13 @@
       "view": "عرض النتائج المبلّغ عنها",
       "tabs": { "results": "النتائج", "sources": "المصادر", "audience": "الجمهور" },
       "noOutcome": "لا توجد نتيجة قابلة للمقارنة لهذا الاختيار.",
+      "unavailableMetric": "لم يتم الإبلاغ عنه",
+      "changeUnavailable": "لا توجد قيمة سابقة قابلة للمقارنة",
+      "goalCampaigns": "الحملات المبلّغ عنها: {count}",
+      "sourceUnavailableTitle": "توزيع المصادر غير متاح",
+      "sourceUnavailableDescription": "لا توفر واجهة التحليلات الحالية إسناد المصادر لهذه الحملات الإعلانية.",
+      "audienceUnavailableTitle": "توزيع الجمهور غير متاح",
+      "audienceUnavailableDescription": "لا توفر واجهة التحليلات الحالية تفاصيل الجمهور لهذه الحملات الإعلانية.",
       "focused": "محدد",
       "details": "التفاصيل",
       "previous": "مقارنة بالفترة السابقة",
@@ -120,7 +144,15 @@
       "ofTotal": "{percent}% من الإجمالي",
       "sourceBreakdownUnavailable": "توزيع المصادر غير متاح",
       "noSourceData": "لا توجد بيانات مصادر لهذا النطاق.",
-      "metric": { "sessions": "الجلسات المتتبعة", "leads": "العملاء المحتملون المتتبعون", "purchases": "عمليات الشراء المتتبعة", "impressions": "مرات الظهور" }
+      "metric": {
+        "SALES": "عمليات الشراء المبلّغ عنها",
+        "LEADS": "العملاء المحتملون المبلّغ عنهم",
+        "TRAFFIC": "النقرات المبلّغ عنها",
+        "AWARENESS": "مرات الظهور",
+        "ENGAGEMENT": "نتائج التفاعل",
+        "APP_PROMOTION": "عمليات تثبيت التطبيق",
+        "UNKNOWN": "النتائج المبلّغ عنها"
+      }
     },
     "audience": {
       "population": { "visitors": "الزوار المتتبعون", "leads": "العملاء المحتملون المتتبعون", "customers": "العملاء المتتبعون" },

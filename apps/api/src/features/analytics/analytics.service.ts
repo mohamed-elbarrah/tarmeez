@@ -111,14 +111,20 @@ export class AnalyticsService {
       membership.reportingCurrency,
       missingFx,
     );
-    const days = datesBetween(period.from, period.to).map((date) => ({
-      date,
-      totals: summarize(
-        headlineCurrent.filter((row) => row.date === date),
-        membership.reportingCurrency,
-        missingFx,
-      ),
-    }));
+    const days = datesBetween(period.from, period.to).map((date) => {
+      const dayRows = currentRows.filter((row) => row.date === date);
+      const headlineDayRows = headlineCurrent.filter((row) => row.date === date);
+      const dayGroups = groupBy(dayRows, (row) => `${row.platform}:${row.dataSource}`);
+      return {
+        date,
+        totals: summarize(headlineDayRows, membership.reportingCurrency, missingFx),
+        platforms: Array.from(dayGroups.values(), (records) => ({
+          platform: records[0].platform,
+          dataSource: records[0].dataSource,
+          totals: summarize(records, membership.reportingCurrency, missingFx),
+        })),
+      };
+    });
 
     const platformGroups = groupBy(
       currentRows,

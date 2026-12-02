@@ -2,9 +2,8 @@
   "Ads": {
     "overview": {
       "eyebrow": "Advertising",
-      "demo": "Demo data",
       "title": "Marketing overview",
-      "description": "Compare ad delivery, spend, and reported results across platforms and campaigns.",
+      "description": "Review campaign delivery and reported results from your connected ad data.",
       "filters": "Report filters",
       "period": "Period",
       "last7": "Last 7 days",
@@ -21,8 +20,15 @@
       "campaignOne": "{count} campaign",
       "campaignMany": "{count} campaigns",
       "emptyTitle": "No campaigns match this selection",
-      "emptyDescription": "Choose a different goal, account, or platform to see its demo reports.",
-      "demoNote": "Demo reporting dates use {timeZone}. Figures are synthetic ad-platform reports."
+      "emptyDescription": "Connect or sync an ad account, or choose a different period or filter.",
+      "openConnections": "Open connections",
+      "loadError": "Could not load marketing analytics",
+      "refreshError": "Could not refresh this report. The last available results are still shown.",
+      "updating": "Updating report…",
+      "partialCoverage": "Some requested data is incomplete.",
+      "dataThrough": "Data through {date}",
+      "latestSync": "Last synced {date}",
+      "missingFx": "No currency conversion rate for {currencies}"
     },
     "summary": {
       "label": "Marketing summary",
@@ -31,17 +37,20 @@
       "platforms": "Platforms",
       "campaigns": "Campaigns",
       "ctr": "Reported CTR",
+      "clicks": "Reported clicks",
       "selectedPeriod": "Selected period",
       "noComparableTotal": "No comparable total",
       "reportedEvents": "Reported events",
       "inSelection": "In this selection",
-      "accountLevelCtr": "Account-level platform report"
+      "accountLevelCtr": "API-reported click-through rate",
+      "apiDerived": "Calculated from API clicks and impressions"
     },
     "platformTable": {
       "title": "Platform performance",
       "description": "Compare budget and delivery in the selected period.",
       "aria": "Platform performance table",
       "platform": "Platform",
+      "source": "Data source",
       "campaigns": "Campaigns",
       "spend": "Spend",
       "impressions": "Impressions",
@@ -61,14 +70,18 @@
       "sort": "Sort campaigns",
       "highestSpend": "Highest spend",
       "campaignName": "Campaign name",
-      "changeNote": "Result changes are versus {from}–{to}. A dash means unavailable. Purchases use Meta reporting."
+      "changeNote": "Result changes are versus {from}–{to}. A dash means the API did not report a comparable value."
     },
-    "clickBasis": { "clicks": "Clicks", "outboundClicks": "Outbound clicks", "destinationClicks": "Destination clicks", "swipes": "Swipes" },
-    "goals": { "Sales": "Sales", "Leads": "Leads", "Traffic": "Traffic", "Awareness": "Awareness" },
+    "clickBasis": { "clicks": "Clicks", "outboundClicks": "Outbound clicks", "inlineLinkClicks": "Inline link clicks", "destinationClicks": "Destination clicks", "swipes": "Swipes" },
+    "platforms": { "META": "Meta", "GOOGLE": "Google", "TIKTOK": "TikTok", "SNAPCHAT": "Snapchat" },
+    "dataSource": { "LIVE": "Live", "MOCK": "Mock", "MIXED": "Mixed", "NONE": "Unavailable" },
+    "goals": { "SALES": "Sales", "LEADS": "Leads", "TRAFFIC": "Traffic", "AWARENESS": "Awareness", "ENGAGEMENT": "Engagement", "APP_PROMOTION": "App promotion", "UNKNOWN": "Other" },
     "progress": {
       "eyebrow": "Progress",
       "title": "Ad spend over time",
       "description": "Daily spend by platform · {currency}",
+      "headlineSpend": "Reported spend",
+      "chartSource": "Daily headline total · {source}",
       "platformSpendTotals": "Platform spend totals",
       "incomplete": "Only platforms with complete spend figures are charted.",
       "dailyFigures": "View daily figures",
@@ -84,10 +97,14 @@
       "spend": "Spend used for ROAS",
       "adRevenue": "Ad revenue",
       "roasSpend": "ROAS spend",
+      "providerRoas": "Provider-reported ROAS",
+      "reportedValueRoas": "Purchase value ÷ spend",
+      "roasRevenueDetail": "Reported purchase value: {revenue} · Spend: {spend}",
       "coveragePartial": "This ROAS uses <amount>{spend}</amount> of the <totalAmount>{total}</totalAmount> spent on {platform} in the selected period (<percentage>{percent}</percentage>).",
       "coveragePartialUnknown": "This ROAS uses <amount>{spend}</amount> with matching revenue data. A comparable total for the selected spend is unavailable.",
       "coverageComplete": "This ROAS includes all {platform} ad spend in the selected period.",
       "unavailable": "Not reported",
+      "noPlatformData": "No platform totals were reported for this selection.",
       "scale": "Gauge scale: 0–{max}×. Attribution rules may differ by platform.",
       "details": "View platform details"
     },
@@ -99,6 +116,13 @@
       "view": "Reported results view",
       "tabs": { "results": "Results", "sources": "Sources", "audience": "Audience" },
       "noOutcome": "No comparable outcome is reported for this selection.",
+      "unavailableMetric": "Not reported",
+      "changeUnavailable": "No comparable previous-period value",
+      "goalCampaigns": "Campaigns reported: {count}",
+      "sourceUnavailableTitle": "Source breakdown unavailable",
+      "sourceUnavailableDescription": "This analytics endpoint does not provide source attribution for these ad campaigns.",
+      "audienceUnavailableTitle": "Audience breakdown unavailable",
+      "audienceUnavailableDescription": "This analytics endpoint does not provide audience breakdowns for these ad campaigns.",
       "focused": "Focused",
       "details": "Details",
       "previous": "vs previous",
@@ -120,7 +144,15 @@
       "ofTotal": "{percent}% of total",
       "sourceBreakdownUnavailable": "Breakdown unavailable",
       "noSourceData": "No source data for this scope.",
-      "metric": { "sessions": "Tracked sessions", "leads": "Tracked leads", "purchases": "Tracked purchases", "impressions": "Impressions" }
+      "metric": {
+        "SALES": "Reported purchases",
+        "LEADS": "Reported leads",
+        "TRAFFIC": "Reported clicks",
+        "AWARENESS": "Impressions",
+        "ENGAGEMENT": "Engagement results",
+        "APP_PROMOTION": "App installs",
+        "UNKNOWN": "Reported results"
+      }
     },
     "audience": {
       "population": { "visitors": "Tracked visitors", "leads": "Tracked leads", "customers": "Tracked customers" },

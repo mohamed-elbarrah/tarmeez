@@ -232,10 +232,23 @@ export class AdsRepository {
         });
         campaignIds.set(campaignSpec.id, campaign.id);
       }
-      const existingMetrics = await tx.adCampaignDailyMetric.count({
+      const existingMetrics = await tx.adCampaignDailyMetric.findMany({
         where: { campaign: { accountConnectionId: account.id } },
+        select: { metaRaw: true },
       });
-      if (existingMetrics === 0) {
+      const hasLegacyMetrics = existingMetrics.some(({ metaRaw }) => {
+        const rawAccountId =
+          typeof metaRaw === 'object' && metaRaw !== null && !Array.isArray(metaRaw)
+            ? (metaRaw as Record<string, unknown>).account_id
+            : undefined;
+        return rawAccountId !== account.externalAccountId;
+      });
+      if (hasLegacyMetrics) {
+        await tx.adCampaignDailyMetric.deleteMany({
+          where: { campaign: { accountConnectionId: account.id } },
+        });
+      }
+      if (existingMetrics.length === 0 || hasLegacyMetrics) {
         const random = options.random ?? Math.random;
         const today = localDateOnly(
           options.now ?? new Date(),

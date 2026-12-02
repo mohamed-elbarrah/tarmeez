@@ -121,7 +121,7 @@ describe('AdsRepository.generateMetaTestAccount', () => {
         create: vi.fn().mockResolvedValue({ id: 'authorization-1' }),
       },
       adCampaign: { upsert: campaignUpsert },
-      adCampaignDailyMetric: { count: vi.fn().mockResolvedValue(0), upsert: metricUpsert },
+      adCampaignDailyMetric: { findMany: vi.fn().mockResolvedValue([]), deleteMany: vi.fn(), upsert: metricUpsert },
     };
     const prisma = {
       $transaction: vi.fn(async (callback: (tx: unknown) => Promise<unknown>) =>
@@ -177,7 +177,11 @@ describe('AdsRepository.generateMetaTestAccount', () => {
       },
       adAuthorization: { create: vi.fn() },
       adCampaign: { upsert: vi.fn().mockResolvedValue({ id: 'campaign-1' }) },
-      adCampaignDailyMetric: { count: vi.fn().mockResolvedValue(1), upsert: metricUpsert },
+      adCampaignDailyMetric: {
+        findMany: vi.fn().mockResolvedValue([{ metaRaw: { account_id: 'test-meta-merchant-1' } }]),
+        deleteMany: vi.fn(),
+        upsert: metricUpsert,
+      },
     };
     const repository = new AdsRepository({
       $transaction: vi.fn(async (callback: (tx: unknown) => Promise<unknown>) => callback(transaction)),
@@ -188,9 +192,52 @@ describe('AdsRepository.generateMetaTestAccount', () => {
       { random: () => 0.5, now: new Date('2026-11-30T12:00:00Z') },
     );
 
-    expect(transaction.adCampaignDailyMetric.count).toHaveBeenCalled();
+    expect(transaction.adCampaignDailyMetric.findMany).toHaveBeenCalled();
     expect(metricUpsert).not.toHaveBeenCalled();
+    expect(transaction.adCampaignDailyMetric.deleteMany).not.toHaveBeenCalled();
     expect(transaction.adAuthorization.create).not.toHaveBeenCalled();
+  });
+
+  it('replaces legacy fixed-account-ID metrics once with randomized account-consistent history', async () => {
+    const account = {
+      id: 'test-account', name: 'Meta test account · Morocco', ownerUserId: 'owner-1', provider: 'META',
+      externalAccountId: 'test-meta-merchant-1', currency: 'MAD', reportingTimeZone: 'Africa/Casablanca',
+      status: 'CONNECTED', lastCampaignSyncAt: new Date(), lastMetricsSyncAt: new Date(),
+    };
+    const metricUpsert = vi.fn().mockResolvedValue({});
+    const metricDeleteMany = vi.fn().mockResolvedValue({ count: 178 });
+    const transaction = {
+      adAccountConnection: {
+        findUnique: vi.fn().mockResolvedValue({ authorizationId: 'authorization-1' }),
+        upsert: vi.fn().mockResolvedValue(account),
+      },
+      adAuthorization: { create: vi.fn() },
+      adCampaign: {
+        upsert: vi.fn().mockImplementation(({ where }: { where: { accountConnectionId_externalCampaignId: { externalCampaignId: string } } }) => Promise.resolve({ id: where.accountConnectionId_externalCampaignId.externalCampaignId })),
+      },
+      adCampaignDailyMetric: {
+        findMany: vi.fn().mockResolvedValue([
+          { metaRaw: { account_id: 'test-meta-merchant-1' } },
+          { metaRaw: { account_id: '2284881682425408' } },
+        ]),
+        deleteMany: metricDeleteMany,
+        upsert: metricUpsert,
+      },
+    };
+    const repository = new AdsRepository({
+      $transaction: vi.fn(async (callback: (tx: unknown) => Promise<unknown>) => callback(transaction)),
+    } as never);
+
+    await repository.generateMetaTestAccount(
+      { merchantId: 'merchant-1', ownerUserId: 'owner-1' },
+      { random: () => 0.5, now: new Date('2026-11-30T12:00:00Z') },
+    );
+
+    expect(metricDeleteMany).toHaveBeenCalledWith({
+      where: { campaign: { accountConnectionId: 'test-account' } },
+    });
+    expect(metricUpsert).toHaveBeenCalledTimes(180);
+    expect(metricUpsert.mock.calls.every(([input]) => input.create.metaRaw.account_id === account.externalAccountId)).toBe(true);
   });
 });
 
