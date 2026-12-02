@@ -4,6 +4,7 @@ import type { MembershipRole, MerchantStatus, UserRole } from "./enums.js";
 export interface MerchantWorkspace {
   id: string;
   name: string;
+  reportingCurrency: string;
   status: MerchantStatus;
   createdAt: string;
   updatedAt: string;

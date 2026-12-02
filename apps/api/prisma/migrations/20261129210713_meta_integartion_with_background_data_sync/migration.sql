@@ -1,0 +1,2 @@
+-- RenameIndex
+ALTER INDEX "ad_account_connections_owner_user_id_provider_external_account_" RENAME TO "ad_account_connections_owner_user_id_provider_external_acco_key";

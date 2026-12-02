@@ -1,55 +1,43 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import {
-  Activity,
-  Boxes,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Megaphone,
-  Settings2,
-  ShoppingBag,
-  Users,
-} from "lucide-react";
-import { Brand } from "@/components/common/Brand";
-import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Activity, Boxes, Layers3, LayoutDashboard, Megaphone, Settings2, ShoppingBag, Users } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Direction } from "radix-ui";
+import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
+import { NavUser } from "@/components/common/NavUser";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useGetMeQuery, useLogoutMutation } from "@/services/authApi";
 import { useGetMerchantProfileQuery } from "@/services/merchantApi";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { setSidebarOpen } from "@/store/slices/uiSlice";
 
-interface DashboardShellProps {
-  children: ReactNode;
-}
+interface DashboardShellProps { children: ReactNode }
 
 const navigation = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/connections", label: "Connections", icon: Activity },
-  { href: "/ads", label: "Ads", icon: Megaphone },
-  { href: "/products", label: "Products", icon: Boxes },
-  { href: "/orders", label: "Orders", icon: ShoppingBag },
-  { href: "/customers", label: "Customers", icon: Users },
-  { href: "/team", label: "Team", icon: Users },
-  { href: "/settings", label: "Settings", icon: Settings2 },
-];
+  { href: "/dashboard", label: "overview", icon: LayoutDashboard },
+  { href: "/connections", label: "connections", icon: Activity },
+  { href: "/ads", label: "ads", icon: Megaphone },
+  { href: "/products", label: "products", icon: Boxes },
+  { href: "/orders", label: "orders", icon: ShoppingBag },
+  { href: "/customers", label: "customers", icon: Users },
+  { href: "/team", label: "team", icon: Users },
+  { href: "/settings", label: "settings", icon: Settings2 },
+] as const;
 
 export function DashboardShell({ children }: DashboardShellProps) {
+  const t = useTranslations("DashboardShell");
+  const dir = useLocale() === "ar" ? "rtl" : "ltr";
   const pathname = usePathname();
   const router = useRouter();
   const { data: principal, isLoading, isError } = useGetMeQuery();
-  const { data: profile } = useGetMerchantProfileQuery(undefined, {
-    skip: principal?.role !== "MERCHANT",
-  });
+  const { data: profile } = useGetMerchantProfileQuery(undefined, { skip: principal?.role !== "MERCHANT" });
   const [logout, { isLoading: isLoggingOut }] = useLogoutMutation();
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     if (principal?.role === "ADMIN") router.replace("/welcome");
@@ -60,130 +48,120 @@ export function DashboardShell({ children }: DashboardShellProps) {
   }, [isError, router]);
 
   async function signOut() {
-    try {
-      await logout().unwrap();
-    } catch {
-      /* Local credentials clear even when the API is unreachable. */
-    }
+    try { await logout().unwrap(); } catch { /* Local credentials clear even when the API is unreachable. */ }
     router.replace("/login");
   }
 
-  const pageTitle =
-    navigation.find(
-      (item) =>
-        item.href === pathname ||
-        (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`)),
-    )?.label ?? "Workspace";
-
   if (isLoading || !principal || principal.role !== "MERCHANT") {
-    return (
-      <div className="grid min-h-screen place-items-center bg-muted/30">
-        <div role="status" className="w-full max-w-sm space-y-3 px-6">
-          <div className="h-8 w-32 animate-pulse rounded bg-muted" />
-          <div className="h-4 w-full animate-pulse rounded bg-muted" />
-          <p className="sr-only">Loading your workspace</p>
-        </div>
-      </div>
-    );
+    return <div dir={dir} className="grid min-h-screen place-items-center bg-muted/30"><div role="status" className="w-full max-w-sm space-y-3 px-6"><div className="h-8 w-32 animate-pulse rounded bg-muted"/><div className="h-4 w-full animate-pulse rounded bg-muted"/><p className="sr-only">{t("loading")}</p></div></div>;
   }
 
-  const links = (
-    <nav aria-label="Main navigation" className="space-y-1">
-      {navigation.map(({ href, label, icon: Icon }) => {
-        const active =
-          href === "/dashboard"
-            ? pathname === href
-            : pathname === href || pathname.startsWith(`${href}/`);
-        return (
-          <Link
-            key={href}
-            href={href}
-            onClick={() => setMobileNavOpen(false)}
-            aria-current={active ? "page" : undefined}
-            className={`flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-          >
-            <Icon className="size-[18px]" aria-hidden="true" />
-            {label}
+  return (
+    <TooltipProvider>
+      <SidebarProvider dir={dir} open={sidebarOpen} onOpenChange={(open) => dispatch(setSidebarOpen(open))} className="bg-muted/30 max-lg:[&>[data-slot=sidebar]]:hidden">
+        <DashboardNavigation dir={dir} pathname={pathname} email={profile?.user.email} userName={profile?.user.name} signOut={signOut} isLoggingOut={isLoggingOut}>
+          {children}
+        </DashboardNavigation>
+      </SidebarProvider>
+    </TooltipProvider>
+  );
+}
+
+function DashboardNavigation({ dir, pathname, email, userName, signOut, isLoggingOut, children }: {
+  dir: "ltr" | "rtl";
+  pathname: string;
+  email?: string;
+  userName?: string;
+  signOut: () => Promise<void>;
+  isLoggingOut: boolean;
+  children: ReactNode;
+}) {
+  const t = useTranslations("DashboardShell");
+  const { isMobile, open, openMobile, setOpenMobile } = useSidebar();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const wasOpenMobile = useRef(false);
+  const activeItem = navigation.find(({ href }) => href === pathname || (href !== "/dashboard" && pathname.startsWith(`${href}/`)));
+  const pageTitle = activeItem ? t(`navigation.${activeItem.label}`) : t("workspace");
+  const side = dir === "rtl" ? "right" : "left";
+
+  useEffect(() => {
+    const closed = wasOpenMobile.current && !openMobile;
+    wasOpenMobile.current = openMobile;
+    if (closed && isMobile) {
+      const frame = requestAnimationFrame(() => triggerRef.current?.focus());
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [isMobile, openMobile]);
+
+  const sidebarContent = (
+    <>
+      <SidebarHeader className="pt-4">
+        <div className="flex items-center justify-between px-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:[&_a>span:first-child]:size-8 group-data-[collapsible=icon]:[&_a>span:last-child]:hidden">
+          <Link href="/" className="inline-flex items-center gap-2.5 font-semibold tracking-tight" aria-label={t("brandHome")}>
+            <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground"><Layers3 className="size-5" aria-hidden="true" /></span>
+            <span className="text-xl">tarmeez</span>
           </Link>
-        );
-      })}
-    </nav>
+          {isMobile && <SidebarTrigger className="rtl:[&>svg]:-scale-x-100" aria-label={t("closeNavigation")} />}
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>{t("workspace")}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <nav aria-label={t("mainNavigation")}>
+              <SidebarMenu className="gap-1.5">
+                {navigation.map(({ href, label, icon: Icon }) => {
+                  const title = t(`navigation.${label}`);
+                  const isActive = href === activeItem?.href;
+                  return (
+                    <SidebarMenuItem key={href}>
+                      <SidebarMenuButton asChild isActive={isActive} tooltip={{ children: title, dir, side: side === "right" ? "left" : "right" }} className="h-11 gap-2.5 text-start text-base font-bold data-active:font-bold group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! [&_svg]:size-5">
+                        <Link href={href} aria-label={title} aria-current={isActive ? "page" : undefined} onClick={() => { if (isMobile) setOpenMobile(false); }}>
+                          <Icon aria-hidden="true" /><span className="group-data-[collapsible=icon]:hidden">{title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </nav>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter className="border-t border-sidebar-border">
+        <NavUser name={userName} email={email} isLoggingOut={isLoggingOut} onLogout={signOut} />
+      </SidebarFooter>
+    </>
   );
 
-  return (
-    <div className="min-h-screen bg-muted/30">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-background px-4 py-5 lg:flex">
-        <div className="px-2">
-          <Brand />
+  return <>
+    {/* The generated mobile Sidebar does not expose its dialog title or description. */}
+    {isMobile ? (
+      <Sheet open={openMobile} onOpenChange={setOpenMobile}>
+        <SheetContent dir={dir} side={side} showCloseButton={false} className="w-72 gap-0 bg-sidebar p-0 text-sidebar-foreground">
+          <SheetHeader className="sr-only">
+            <SheetTitle>{t("sidebar")}</SheetTitle>
+            <SheetDescription>{t("sidebarDescription")}</SheetDescription>
+          </SheetHeader>
+          {sidebarContent}
+        </SheetContent>
+      </Sheet>
+    ) : (
+      <Sidebar dir={dir} side={side} collapsible="icon" className="z-30" role="complementary" aria-label={t("sidebar")}>
+        {sidebarContent}
+      </Sidebar>
+    )}
+    <div className="min-w-0 flex-1">
+      <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b bg-background/95 px-4 backdrop-blur sm:px-7">
+        <div className="flex min-w-0 items-center gap-3">
+          <SidebarTrigger ref={triggerRef} className="rtl:[&>svg]:-scale-x-100" aria-expanded={isMobile ? openMobile : open} aria-label={t(isMobile ? "openNavigation" : open ? "collapseSidebar" : "expandSidebar")} />
+          <span className="truncate text-sm font-semibold">{pageTitle}</span>
         </div>
-        <div className="mt-9 rounded-xl border bg-muted/40 px-3 py-3">
-          <p className="truncate text-sm font-semibold">
-            {profile?.merchant.name ?? "Your workspace"}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Merchant workspace
-          </p>
-        </div>
-        <div className="mt-7 px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-          Workspace
-        </div>
-        <div className="mt-2">{links}</div>
-        <div className="mt-auto border-t pt-4">
-          <div className="mb-3 truncate px-2 text-xs text-muted-foreground">
-            {profile?.user.email}
-          </div>
-          <Button
-            variant="ghost"
-            className="w-full justify-start text-muted-foreground"
-            onClick={signOut}
-            disabled={isLoggingOut}
-          >
-            <LogOut className="mr-2 size-4" />
-            {isLoggingOut ? "Signing out…" : "Sign out"}
-          </Button>
-        </div>
-      </aside>
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-background/95 px-4 backdrop-blur sm:px-7">
-          <div className="flex items-center gap-3">
-            <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-              <SheetTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="Open navigation"
-                  className="lg:hidden"
-                >
-                  <Menu />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-[280px] p-4">
-                <SheetHeader className="px-1">
-                  <SheetTitle>
-                    <Brand />
-                  </SheetTitle>
-                </SheetHeader>
-                <div className="mt-6">{links}</div>
-              </SheetContent>
-            </Sheet>
-            <span className="text-sm font-semibold">{pageTitle}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-muted-foreground sm:block">
-              {profile?.user.name}
-            </span>
-            <span
-              className="grid size-8 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
-              aria-label={`${profile?.user.name ?? "Merchant"} account`}
-            >
-              {profile?.user.name?.slice(0, 1).toUpperCase() ?? "M"}
-            </span>
-          </div>
-        </header>
-        <main className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-7 sm:py-9">
-          {children}
-        </main>
-      </div>
+        <Direction.Provider dir={dir}>
+          <LanguageSwitcher />
+        </Direction.Provider>
+      </header>
+      <main className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-7 sm:py-9">{children}</main>
     </div>
-  );
+  </>;
 }

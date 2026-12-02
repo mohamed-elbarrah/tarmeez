@@ -54,6 +54,21 @@ export class MerchantsService {
     return this.serializeProfile(updated);
   }
 
+  async updateReportingCurrency(userId: string, reportingCurrency: string) {
+    const membership = await this.requireOwner(userId);
+    const updated = await this.merchantsRepository.updateReportingCurrency(
+      userId,
+      reportingCurrency,
+    );
+    if (!updated || updated.merchant.id !== membership.merchant.id) {
+      throw new AppException(
+        'errors.merchant.owner_required',
+        HttpStatus.FORBIDDEN,
+      );
+    }
+    return { reportingCurrency: updated.merchant.reportingCurrency };
+  }
+
   async getTeam(userId: string): Promise<MerchantTeamMember[]> {
     await this.requireMembership(userId);
     const team = await this.merchantsRepository.findMyTeam(userId);

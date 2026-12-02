@@ -86,6 +86,13 @@ export class AdsController {
     return this.ads.listAccounts(user.id);
   }
 
+  @Post('connections/ads/meta-test-account')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.MERCHANT)
+  generateMetaTestAccount(@CurrentUser() user: AuthUser) {
+    return this.ads.generateMetaTestAccount(user.id);
+  }
+
   @Delete('connections/ads/:accountId')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.MERCHANT)

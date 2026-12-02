@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Bklit chart components are registry-generated source files.
+    "src/components/charts/**",
+    "src/components/shimmering-text.tsx",
   ]),
 ]);
 

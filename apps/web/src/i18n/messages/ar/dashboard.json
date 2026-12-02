@@ -1,0 +1,31 @@
+{
+  "DashboardShell": {
+    "loading": "جارٍ تحميل مساحة عملك",
+    "workspace": "مساحة العمل",
+    "brandHome": "الصفحة الرئيسية لترميز",
+    "sidebar": "الشريط الجانبي لمساحة العمل",
+    "sidebarDescription": "تنقّل في مساحة عملك وانتقل إلى حسابك.",
+    "mainNavigation": "التنقّل الرئيسي",
+    "openNavigation": "فتح قائمة التنقّل",
+    "closeNavigation": "إغلاق قائمة التنقّل",
+    "collapseSidebar": "طيّ الشريط الجانبي",
+    "expandSidebar": "توسيع الشريط الجانبي",
+    "navigation": {
+      "overview": "نظرة عامة",
+      "connections": "الربط",
+      "ads": "الإعلانات",
+      "products": "المنتجات",
+      "orders": "الطلبات",
+      "customers": "العملاء",
+      "team": "الفريق",
+      "settings": "الإعدادات"
+    },
+    "user": {
+      "merchant": "تاجر",
+      "signingOut": "جارٍ تسجيل الخروج",
+      "profileMenu": "قائمة الملف الشخصي لـ {name}",
+      "account": "الحساب",
+      "logOut": "تسجيل الخروج"
+    }
+  }
+}

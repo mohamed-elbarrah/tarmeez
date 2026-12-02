@@ -1,4 +1,4 @@
-import { Global, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule as NestConfigModule } from '@nestjs/config';
 import Joi from 'joi';
 import { appConfig } from './app.config.js';
@@ -64,6 +64,11 @@ const environmentSchema = Joi.object({
   META_ENABLED: Joi.boolean().truthy('true').falsy('false').default(false),
   META_REDIRECT_URI: Joi.string().uri().allow('').optional(),
   META_TOKEN_ENCRYPTION_KEY: Joi.string().allow('').optional(),
+  META_SYNC_INTERVAL_MS: Joi.number()
+    .integer()
+    .min(60_000)
+    .max(31_536_000_000)
+    .default(900_000),
 }).unknown(true);
 
 export function validateEnvironment(
@@ -191,7 +196,6 @@ export function validateEnvironment(
   return value as Record<string, unknown>;
 }
 
-@Global()
 @Module({
   imports: [
     NestConfigModule.forRoot({

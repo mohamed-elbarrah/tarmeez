@@ -5,10 +5,12 @@
   "main": "index.js",
   "scripts": {
     "test": "turbo test",
-    "dev": "turbo dev --ui=stream",
+    "dev": "turbo dev",
     "build": "turbo build",
     "lint": "turbo lint",
-    "typecheck": "turbo typecheck"
+    "typecheck": "turbo typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "keywords": [],
   "author": "",
@@ -23,6 +25,7 @@
   "packageManager": "pnpm@12.16.1",
   "type": "module",
   "devDependencies": {
+    "prettier": "^3.10.1",
     "turbo": "^2.11.10"
   },
   "private": true

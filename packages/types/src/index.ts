@@ -5,6 +5,19 @@ export type {
   PaginationMeta,
 } from "./api.js";
 export type {
+  AdsAnalyticsDataSource,
+  AdsAnalyticsGoalFilter,
+  AdsAnalyticsPeriod,
+  AdsAnalyticsQuery,
+  AdsAnalyticsResponse,
+  AdsAnalyticsTotals,
+  AdsClickDefinition,
+  AdsGoal,
+  AdsPlatform,
+  AdsPlatformFilter,
+  ConvertedMoney,
+} from "./ads-analytics.js";
+export type {
   AuthMessageResponse,
   AuthSessionResponse,
   AuthSessionUser,

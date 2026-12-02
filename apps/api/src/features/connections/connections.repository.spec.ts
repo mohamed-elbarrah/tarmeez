@@ -83,13 +83,11 @@ describe('ConnectionsRepository', () => {
   it('reconnects a deliberately authorized disconnected store as connected', async () => {
     const tx = {
       storeConnection: {
-        findUnique: vi
-          .fn()
-          .mockResolvedValue({
-            id: 'connection-1',
-            merchantId: 'workspace-1',
-            status: 'DISCONNECTED',
-          }),
+        findUnique: vi.fn().mockResolvedValue({
+          id: 'connection-1',
+          merchantId: 'workspace-1',
+          status: 'DISCONNECTED',
+        }),
         update: vi.fn().mockResolvedValue({ id: 'connection-1' }),
       },
       sallaConnectionIntent: {
@@ -175,13 +173,11 @@ describe('ConnectionsRepository', () => {
   it('writes the disconnect audit in the same transaction as credential revocation', async () => {
     const tx = {
       merchantMembership: {
-        findUnique: vi
-          .fn()
-          .mockResolvedValue({
-            merchantId: 'workspace-1',
-            role: 'OWNER',
-            merchant: { status: 'ACTIVE' },
-          }),
+        findUnique: vi.fn().mockResolvedValue({
+          merchantId: 'workspace-1',
+          role: 'OWNER',
+          merchant: { status: 'ACTIVE' },
+        }),
       },
       storeConnection: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
     };
@@ -212,13 +208,11 @@ describe('ConnectionsRepository', () => {
     const auditError = new Error('audit unavailable');
     const tx = {
       merchantMembership: {
-        findUnique: vi
-          .fn()
-          .mockResolvedValue({
-            merchantId: 'workspace-1',
-            role: 'OWNER',
-            merchant: { status: 'ACTIVE' },
-          }),
+        findUnique: vi.fn().mockResolvedValue({
+          merchantId: 'workspace-1',
+          role: 'OWNER',
+          merchant: { status: 'ACTIVE' },
+        }),
       },
       storeConnection: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
     };
@@ -788,23 +782,19 @@ describe('ConnectionsRepository', () => {
   it('cancels an active owner intent and audits the transition in one transaction', async () => {
     const tx = {
       sallaConnectionIntent: {
-        findFirst: vi
-          .fn()
-          .mockResolvedValue({
-            id: 'intent-1',
-            merchantId: 'workspace-1',
-            status: 'PENDING',
-          }),
+        findFirst: vi.fn().mockResolvedValue({
+          id: 'intent-1',
+          merchantId: 'workspace-1',
+          status: 'PENDING',
+        }),
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
       merchantMembership: {
-        findUnique: vi
-          .fn()
-          .mockResolvedValue({
-            merchantId: 'workspace-1',
-            role: 'OWNER',
-            merchant: { status: 'ACTIVE' },
-          }),
+        findUnique: vi.fn().mockResolvedValue({
+          merchantId: 'workspace-1',
+          role: 'OWNER',
+          merchant: { status: 'ACTIVE' },
+        }),
       },
     };
     const prisma = {
@@ -860,23 +850,19 @@ describe('ConnectionsRepository', () => {
   it('returns a cancelled intent without mutating or auditing a repeat cancellation', async () => {
     const tx = {
       sallaConnectionIntent: {
-        findFirst: vi
-          .fn()
-          .mockResolvedValue({
-            id: 'intent-1',
-            merchantId: 'workspace-1',
-            status: 'CANCELLED',
-          }),
+        findFirst: vi.fn().mockResolvedValue({
+          id: 'intent-1',
+          merchantId: 'workspace-1',
+          status: 'CANCELLED',
+        }),
         updateMany: vi.fn(),
       },
       merchantMembership: {
-        findUnique: vi
-          .fn()
-          .mockResolvedValue({
-            merchantId: 'workspace-1',
-            role: 'OWNER',
-            merchant: { status: 'ACTIVE' },
-          }),
+        findUnique: vi.fn().mockResolvedValue({
+          merchantId: 'workspace-1',
+          role: 'OWNER',
+          merchant: { status: 'ACTIVE' },
+        }),
       },
     };
     const prisma = {
@@ -902,23 +888,19 @@ describe('ConnectionsRepository', () => {
     async (status) => {
       const tx = {
         sallaConnectionIntent: {
-          findFirst: vi
-            .fn()
-            .mockResolvedValue({
-              id: 'intent-1',
-              merchantId: 'workspace-1',
-              status,
-            }),
+          findFirst: vi.fn().mockResolvedValue({
+            id: 'intent-1',
+            merchantId: 'workspace-1',
+            status,
+          }),
           updateMany: vi.fn(),
         },
         merchantMembership: {
-          findUnique: vi
-            .fn()
-            .mockResolvedValue({
-              merchantId: 'workspace-1',
-              role: 'OWNER',
-              merchant: { status: 'ACTIVE' },
-            }),
+          findUnique: vi.fn().mockResolvedValue({
+            merchantId: 'workspace-1',
+            role: 'OWNER',
+            merchant: { status: 'ACTIVE' },
+          }),
         },
       };
       const prisma = {
@@ -943,23 +925,19 @@ describe('ConnectionsRepository', () => {
   it('rejects completed intents without changing or auditing them', async () => {
     const tx = {
       sallaConnectionIntent: {
-        findFirst: vi
-          .fn()
-          .mockResolvedValue({
-            id: 'intent-1',
-            merchantId: 'workspace-1',
-            status: 'COMPLETED',
-          }),
+        findFirst: vi.fn().mockResolvedValue({
+          id: 'intent-1',
+          merchantId: 'workspace-1',
+          status: 'COMPLETED',
+        }),
         updateMany: vi.fn(),
       },
       merchantMembership: {
-        findUnique: vi
-          .fn()
-          .mockResolvedValue({
-            merchantId: 'workspace-1',
-            role: 'OWNER',
-            merchant: { status: 'ACTIVE' },
-          }),
+        findUnique: vi.fn().mockResolvedValue({
+          merchantId: 'workspace-1',
+          role: 'OWNER',
+          merchant: { status: 'ACTIVE' },
+        }),
       },
     };
     const prisma = {

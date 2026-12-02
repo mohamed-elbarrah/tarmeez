@@ -257,6 +257,17 @@ export class AdsService {
   }
 
   async syncAccount(userId: string, accountId: string) {
+    const membership = await this.readMembership(userId);
+    const account = await this.repository.findAccountForOwner(
+      membership.merchantId,
+      userId,
+      accountId,
+    );
+    if (!account || account.status !== 'CONNECTED')
+      throw new AppException(
+        'errors.ads.account_not_found',
+        HttpStatus.NOT_FOUND,
+      );
     const result = await this.sync.enqueueAccount(userId, accountId, 'MANUAL');
     if (!result.queued)
       throw new AppException(
@@ -264,6 +275,27 @@ export class AdsService {
         HttpStatus.NOT_FOUND,
       );
     return result;
+  }
+
+  async generateMetaTestAccount(userId: string) {
+    const membership = await this.ownerMembership(userId);
+    const account = await this.repository.generateMetaTestAccount({
+      merchantId: membership.merchantId,
+      ownerUserId: userId,
+    });
+    return {
+      id: account.id,
+      ownerUserId: account.ownerUserId,
+      name: account.name,
+      provider: account.provider,
+      externalAccountId: account.externalAccountId,
+      currency: account.currency,
+      reportingTimeZone: account.reportingTimeZone,
+      status: account.status,
+      isTestAccount: true,
+      lastCampaignSyncAt: account.lastCampaignSyncAt,
+      lastMetricsSyncAt: account.lastMetricsSyncAt,
+    };
   }
 
   async listCampaigns(
@@ -426,6 +458,9 @@ function serializeCampaign(campaign: CampaignWithMetrics) {
       reportDate: metric.reportDate,
       currency: metric.currency,
       spend: metric.spend?.toString() ?? null,
+      cpc: metric.cpc?.toString() ?? null,
+      cpm: metric.cpm?.toString() ?? null,
+      ctr: metric.ctr?.toString() ?? null,
       impressions:
         metric.impressions === null
           ? null
@@ -437,6 +472,17 @@ function serializeCampaign(campaign: CampaignWithMetrics) {
           ? null
           : (metric.reportedPurchases?.toString() ?? null),
       reportedPurchaseValue: metric.reportedPurchaseValue?.toString() ?? null,
+      reportedLeads:
+        metric.reportedLeads === null
+          ? null
+          : (metric.reportedLeads?.toString() ?? null),
+      reportedAppInstalls:
+        metric.reportedAppInstalls === null
+          ? null
+          : (metric.reportedAppInstalls?.toString() ?? null),
+      actionCounts: metric.actionCounts,
+      actionValues: metric.actionValues,
+      actionCosts: metric.actionCosts,
       retrievedAt: metric.retrievedAt,
     })),
   };

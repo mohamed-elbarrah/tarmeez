@@ -104,6 +104,7 @@ model Merchant {
   id                     String                  @id @default(uuid())
   ownerUserId            String                  @unique @map("owner_user_id")
   name                   String
+  reportingCurrency      String                  @default("USD") @map("reporting_currency")
   status                 MerchantStatus          @default(ACTIVE)
   createdAt              DateTime                @default(now()) @map("created_at")
   updatedAt              DateTime                @updatedAt @map("updated_at")
@@ -477,6 +478,7 @@ model AdAccountConnection {
   currency             String?
   reportingTimeZone    String?            @map("reporting_time_zone")
   status               AdConnectionStatus @default(CONNECTED)
+  isTestAccount        Boolean            @default(false) @map("is_test_account")
   lastCampaignSyncAt   DateTime?          @map("last_campaign_sync_at")
   lastMetricsSyncAt    DateTime?          @map("last_metrics_sync_at")
   createdAt            DateTime           @default(now()) @map("created_at")
@@ -522,12 +524,27 @@ model AdCampaignDailyMetric {
   reportDate         DateTime    @db.Date @map("report_date")
   currency           String?
   spend              Decimal?    @db.Decimal(18, 4)
+  cpc                Decimal?    @db.Decimal(18, 6)
+  cpm                Decimal?    @db.Decimal(18, 6)
+  ctr                Decimal?    @db.Decimal(18, 6)
   impressions        BigInt?
+  reach              BigInt?
+  frequency          Decimal?    @db.Decimal(18, 6)
   clicks             BigInt?
+  inlineLinkClicks   BigInt?     @map("inline_link_clicks")
+  outboundClicks     BigInt?     @map("outbound_clicks")
   reportedPurchases  BigInt?     @map("reported_purchases")
   reportedPurchaseValue Decimal? @db.Decimal(18, 4) @map("reported_purchase_value")
+  reportedLeads      BigInt?     @map("reported_leads")
+  reportedAppInstalls BigInt?    @map("reported_app_installs")
+  providerReportedPurchaseRoas Decimal? @db.Decimal(18, 6) @map("provider_reported_purchase_roas")
+  clickDefinition    String?     @map("click_definition")
+  actionCounts       Json        @default("{}") @map("action_counts")
+  actionValues       Json        @default("{}") @map("action_values")
+  actionCosts        Json        @default("{}") @map("action_costs")
   attributionSetting String?     @map("attribution_setting")
-  metricVersion      String      @default("meta-insights-v1") @map("metric_version")
+  metaRaw            Json        @default("{}") @map("meta_raw")
+  metricVersion      String      @default("meta-insights-v2") @map("metric_version")
   retrievedAt        DateTime    @default(now()) @map("retrieved_at")
   campaign           AdCampaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 
@@ -544,6 +561,7 @@ model AdSyncRun {
   status             AdSyncStatus    @default(QUEUED)
   rangeFrom          DateTime?       @db.Date @map("range_from")
   rangeTo            DateTime?       @db.Date @map("range_to")
+  scheduleSlot       Int?            @map("schedule_slot")
   campaignsProcessed Int             @default(0) @map("campaigns_processed")
   metricsProcessed   Int             @default(0) @map("metrics_processed")
   failureCode        String?         @map("failure_code")
@@ -555,6 +573,7 @@ model AdSyncRun {
 
   @@index([accountConnectionId, createdAt])
   @@index([merchantId, status])
+  @@unique([accountConnectionId, scheduleSlot])
   @@map("ad_sync_runs")
 }
 

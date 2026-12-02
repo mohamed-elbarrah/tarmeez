@@ -1,0 +1,57 @@
+{
+  "nav": {
+    "home": "Tarmeez home",
+    "account": "Account",
+    "signIn": "Sign in",
+    "createAccount": "Create account"
+  },
+  "hero": {
+    "eyebrow": "Commerce intelligence for growing stores",
+    "title": "Your commerce data, <accent>finally in focus.</accent>",
+    "description": "Understand what is happening across your store with one calm, connected view of your products, customers, and orders.",
+    "getStarted": "Get started",
+    "signIn": "Sign in to your account",
+    "note": "No credit card required · Connect your store when you’re ready"
+  },
+  "preview": {
+    "title": "Store snapshot",
+    "description": "A connected view of your business",
+    "connected": "Connected",
+    "orders": {
+      "label": "Orders",
+      "value": "Your data",
+      "caption": "Synced from your store"
+    },
+    "products": {
+      "label": "Products",
+      "value": "In one place",
+      "caption": "Easy to explore"
+    },
+    "chart": {
+      "title": "Commerce at a glance",
+      "status": "Live workspace",
+      "label": "Decorative analytics preview",
+      "products": "PRODUCTS",
+      "orders": "ORDERS",
+      "customers": "CUSTOMERS"
+    }
+  },
+  "highlights": {
+    "store": {
+      "title": "Your store, connected",
+      "text": "Bring your Salla store data into one clear workspace."
+    },
+    "insights": {
+      "title": "A clearer picture",
+      "text": "See the signals behind your products, customers, and orders."
+    },
+    "context": {
+      "title": "Everything in context",
+      "text": "Spend less time switching tools and more time moving forward."
+    }
+  },
+  "footer": {
+    "copyright": "© {year} Tarmeez",
+    "tagline": "Commerce, in focus."
+  }
+}

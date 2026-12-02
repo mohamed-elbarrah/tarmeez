@@ -2,6 +2,22 @@ import { randomBytes } from 'node:crypto';
 import { validateEnvironment } from './config.module.js';
 
 describe('validateEnvironment Salla Custom Mode configuration', () => {
+  it('defaults Meta sync to a 15-minute interval and accepts configured intervals', () => {
+    expect(validateEnvironment(baseEnvironment()).META_SYNC_INTERVAL_MS).toBe(
+      900_000,
+    );
+    expect(
+      validateEnvironment(baseEnvironment({ META_SYNC_INTERVAL_MS: 3_600_000 }))
+        .META_SYNC_INTERVAL_MS,
+    ).toBe(3_600_000);
+  });
+
+  it('rejects Meta sync intervals shorter than one minute', () => {
+    expect(() =>
+      validateEnvironment(baseEnvironment({ META_SYNC_INTERVAL_MS: 30_000 })),
+    ).toThrow();
+  });
+
   it('defaults Salla connections to disabled outside production', () => {
     const result = validateEnvironment(baseEnvironment());
 

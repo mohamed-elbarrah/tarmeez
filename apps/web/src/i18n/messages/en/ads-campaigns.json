@@ -1,0 +1,62 @@
+{
+  "AdsCampaigns": {
+    "metadata": { "overview": "Marketing overview — Tarmeez", "campaign": "Campaign — Tarmeez" },
+    "connected": {
+      "back": "← Marketing overview",
+      "eyebrow": "Connected Meta account",
+      "title": "Connected campaigns",
+      "description": "Live campaign status and latest available daily figures.",
+      "queueing": "Queueing…",
+      "refresh": "Refresh account",
+      "queued": "Refresh queued.",
+      "loadingAccounts": "Couldn’t load ad accounts",
+      "loadingCampaigns": "Couldn’t load campaigns",
+      "notConnectedTitle": "This account is not connected",
+      "notConnectedDescription": "Check the account status in Connections.",
+      "openConnections": "Open Connections",
+      "emptyTitle": "No campaigns on this page",
+      "firstImport": "The first Meta import may still be running.",
+      "previousPageHint": "Go back to the previous page.",
+      "pages": "Campaign pages",
+      "previous": "Previous",
+      "page": "Page {page}",
+      "next": "Next",
+      "columns": { "campaign": "Campaign", "status": "Status", "date": "Report date", "spend": "Spend", "impressions": "Impressions", "clicks": "Clicks" }
+    },
+    "detail": {
+      "loading": "Loading campaign",
+      "loadError": "Couldn’t load this campaign",
+      "backToAds": "Back to ads",
+      "backToCampaigns": "Back to campaigns",
+      "metaAds": "Meta Ads",
+      "objectiveUnavailable": "Objective unavailable",
+      "configuredStatus": "Configured status",
+      "effectiveDelivery": "Effective delivery",
+      "account": "Account",
+      "unknown": "Unknown",
+      "controls": "Campaign controls",
+      "controlsDescription": "Changing the configured status is sent to Meta and verified before Tarmeez reports success. Effective delivery can still be affected by Meta review, budget, or account issues.",
+      "pause": "Pause campaign",
+      "resume": "Resume campaign",
+      "ownerOnly": "Only the owner who connected this account can change campaign status.",
+      "dailyTitle": "Daily Meta performance",
+      "dailyDescription": "Recent reporting data returned by Meta. Values may be revised by Meta.",
+      "currencyUnavailable": "Currency unavailable",
+      "metricColumns": { "date": "Date", "spend": "Spend", "impressions": "Impressions", "clicks": "Clicks", "purchases": "Purchases" },
+      "noMetrics": "No daily metrics have been imported yet.",
+      "confirmPauseTitle": "Pause this campaign?",
+      "confirmResumeTitle": "Resume this campaign?",
+      "confirmPauseDescription": "Meta will stop delivery for this campaign and its active children.",
+      "confirmResumeDescription": "Meta may resume delivery and spending after this campaign is activated.",
+      "verifyDescription": "Tarmeez will verify the final status before showing success.",
+      "cancel": "Cancel",
+      "sending": "Sending…",
+      "progress": {
+        "confirmed": "Meta confirmed the campaign status.",
+        "notConfirmed": "Meta did not confirm the requested status. Refresh and try again.",
+        "rejected": "Meta rejected the status change.",
+        "waiting": "Waiting for Meta to confirm the change…"
+      }
+    }
+  }
+}
